@@ -1,0 +1,4 @@
+.git
+plain-php/vendor
+plain-php/.phpunit.cache
+plain-php/.env

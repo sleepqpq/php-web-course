@@ -1,0 +1,46 @@
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: php-web-course-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${DB_NAME:-bizflow}
+      MYSQL_USER: ${DB_USER:-bizflow}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?Скопируйте .env.example в .env и задайте DB_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?Скопируйте .env.example в .env и задайте DB_ROOT_PASSWORD}
+    ports:
+      - "${DB_HOST_PORT:-3306}:3306"
+    volumes:
+      - bizflow_mysql_data:/var/lib/mysql
+      - ./plain-php/database/schema.sql:/docker-entrypoint-initdb.d/001-schema.sql:ro
+      - ./plain-php/database/seed.sql:/docker-entrypoint-initdb.d/002-seed.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$${MYSQL_ROOT_PASSWORD} --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: php-web-course-app
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_NAME: ${DB_NAME:-bizflow}
+      DB_USER: ${DB_USER:-bizflow}
+      DB_PASSWORD: ${DB_PASSWORD:?Скопируйте .env.example в .env и задайте DB_PASSWORD}
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./plain-php:/app
+      - php_vendor:/app/vendor
+
+volumes:
+  bizflow_mysql_data:
+  php_vendor:
