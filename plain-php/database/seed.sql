@@ -1,5 +1,6 @@
 -- Выполняется Docker только при первом создании пустого volume.
 USE bizflow;
+SET NAMES utf8mb4;
 
 INSERT INTO customers (id, name, email) VALUES
 (1, 'Иван Петров', 'ivan.petrov@company.test'),
