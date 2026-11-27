@@ -1,0 +1,4 @@
+app_support_info:
+    path: /support-info
+    controller: App\Controller\HomeController::supportInfo
+    methods: ['GET']

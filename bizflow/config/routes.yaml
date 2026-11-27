@@ -1,0 +1,10 @@
+controllers:
+    resource: ../src/Controller/
+    type: attribute
+
+yaml_extra_routes:
+    resource: routes/extra.yaml
+
+php_extra_routes:
+    resource: routes/extra.php
+    type: php

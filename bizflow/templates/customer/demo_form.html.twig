@@ -1,0 +1,23 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Форма проверки сотрудника — BizFlow{% endblock %}
+
+{% block body %}
+    <h1>Демонстрационная форма сотрудника</h1>
+    <p class="muted">Проверка формы Symfony Forms и ограничений Symfony Validator. Данные никуда не сохраняются.</p>
+    <section class="panel">
+        {{ form_start(form) }}
+            {{ form_row(form.name) }}
+            {{ form_row(form.email) }}
+            {{ form_row(form.submit) }}
+        {{ form_end(form) }}
+    </section>
+    {% if validated_data is not null %}
+        <section class="panel">
+            <h2>Проверка пройдена</h2>
+            <p>Имя: {{ validated_data.name }}</p>
+            <p>Email: {{ validated_data.email }}</p>
+            <p class="muted">Это демонстрация валидации; запись в базу данных не выполнялась.</p>
+        </section>
+    {% endif %}
+{% endblock %}

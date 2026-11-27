@@ -1,0 +1,23 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Заявки — BizFlow{% endblock %}
+
+{% block body %}
+    <h1>Заявки в техническую поддержку</h1>
+    <table>
+        <thead><tr><th>№</th><th>Заявитель</th><th>Тема</th><th>Статус</th><th>Сумма, центы</th></tr></thead>
+        <tbody>
+        {% for row in orders_with_customers %}
+            <tr>
+                <td><a href="{{ path('app_order_show', {id: row.order.id}) }}">{{ row.order.id }}</a></td>
+                <td>{{ row.customer.name|default('Неизвестный сотрудник') }}</td>
+                <td>{{ row.order.title }}</td>
+                <td><span class="tag">{{ row.order.status }}</span></td>
+                <td>{{ row.order.total_cents }}</td>
+            </tr>
+        {% else %}
+            <tr><td colspan="5">Заявок пока нет.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+{% endblock %}

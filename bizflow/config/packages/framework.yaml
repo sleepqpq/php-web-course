@@ -1,0 +1,11 @@
+framework:
+    secret: '%env(APP_SECRET)%'
+    router:
+        utf8: true
+    session:
+        handler_id: null
+    csrf_protection: true
+    validation:
+        enable_attributes: true
+    php_errors:
+        log: true

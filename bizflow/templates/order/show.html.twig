@@ -1,0 +1,25 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Заявка №{{ order.id }} — BizFlow{% endblock %}
+
+{% block body %}
+    <h1>Заявка №{{ order.id }}</h1>
+    <section class="panel">
+        <p><strong>Тема:</strong> {{ order.title }}</p>
+        <p><strong>Заявитель:</strong> {{ customer.name|default('Неизвестный сотрудник') }}</p>
+        <p><strong>Статус:</strong> <span class="tag">{{ order.status }}</span></p>
+        <p><strong>Итоговая сумма:</strong> {{ order.total_cents }} центов</p>
+    </section>
+    <h2>Позиции заявки</h2>
+    <table>
+        <thead><tr><th>Наименование</th><th>Количество</th><th>Цена, центы</th></tr></thead>
+        <tbody>
+        {% for item in order.items %}
+            <tr><td>{{ item.title }}</td><td>{{ item.quantity }}</td><td>{{ item.price_cents }}</td></tr>
+        {% else %}
+            <tr><td colspan="3">Позиции отсутствуют.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    <p><a href="{{ path('app_order_index') }}">Вернуться к списку заявок</a></p>
+{% endblock %}

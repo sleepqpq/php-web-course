@@ -1,0 +1,18 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}BizFlow — корпоративная поддержка{% endblock %}
+
+{% block body %}
+    <section class="panel">
+        <p class="tag">Лабораторная работа № 3 · Symfony 7.4</p>
+        <h1>Корпоративная система заявок техподдержки</h1>
+        <p>BizFlow — учебное приложение для просмотра сотрудников и заявок в техническую поддержку компании.</p>
+        <p>В этом приложении демонстрируются маршрутизация Symfony, контроллеры, HTTP Request/Response, Twig, формы и валидация.</p>
+        <a class="button" href="{{ path('app_dashboard') }}">Открыть панель</a>
+    </section>
+    <div class="cards">
+        <section class="card"><h2>Сотрудники</h2><p>Список заявителей и карточки сотрудников.</p><a href="{{ path('app_customer_index') }}">Перейти к сотрудникам</a></section>
+        <section class="card"><h2>Заявки</h2><p>Заявки на обслуживание и связанные работы.</p><a href="{{ path('app_order_index') }}">Перейти к заявкам</a></section>
+        <section class="card"><h2>HTTP API</h2><p>JSON-проверка состояния приложения.</p><a href="{{ path('app_health') }}">Открыть /health</a></section>
+    </div>
+{% endblock %}

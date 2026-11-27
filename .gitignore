@@ -7,3 +7,8 @@
 /.env.*
 !/.env.example
 .DS_Store
+
+# ЛР-03: локальные настройки Symfony
+/bizflow/.env
+/bizflow/.env.*
+!/bizflow/.env.example

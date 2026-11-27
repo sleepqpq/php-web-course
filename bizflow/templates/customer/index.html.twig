@@ -1,0 +1,23 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Сотрудники — BizFlow{% endblock %}
+
+{% block body %}
+    <h1>Сотрудники</h1>
+    <p class="muted">Демонстрационные заявители корпоративной системы.</p>
+    <table>
+        <thead><tr><th>ID</th><th>ФИО</th><th>Email</th><th>Отдел</th></tr></thead>
+        <tbody>
+        {% for customer in customers %}
+            <tr>
+                <td>{{ customer.id }}</td>
+                <td><a href="{{ path('app_customer_show', {id: customer.id}) }}">{{ customer.name }}</a></td>
+                <td>{{ customer.email }}</td>
+                <td>{{ customer.department }}</td>
+            </tr>
+        {% else %}
+            <tr><td colspan="4">Сотрудников пока нет.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+{% endblock %}

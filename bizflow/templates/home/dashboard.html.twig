@@ -1,0 +1,14 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Панель — BizFlow{% endblock %}
+
+{% block body %}
+    <h1>Панель системы</h1>
+    <p class="muted">Сводная информация по демонстрационному набору данных.</p>
+    <div class="cards">
+        <section class="card"><div class="muted">Сотрудники</div><p class="metric">{{ stats.customer_count }}</p></section>
+        <section class="card"><div class="muted">Всего заявок</div><p class="metric">{{ stats.order_count }}</p></section>
+        <section class="card"><div class="muted">Активные заявки</div><p class="metric">{{ stats.active_order_count }}</p></section>
+    </div>
+    <p><a href="{{ path('app_customer_index') }}">Сотрудники</a> · <a href="{{ path('app_order_index') }}">Заявки</a></p>
+{% endblock %}

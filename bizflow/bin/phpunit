@@ -1,0 +1,11 @@
+#!/usr/bin/env php
+<?php
+
+$phpunit = dirname(__DIR__) . '/vendor/bin/phpunit';
+
+if (!is_file($phpunit)) {
+    fwrite(STDERR, "PHPUnit is not installed. Run composer install in bizflow/.\n");
+    exit(1);
+}
+
+require $phpunit;
