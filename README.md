@@ -6,6 +6,8 @@
 
 - **ЛР-01:** чистый PHP, HTTP, Composer, PSR-4, ООП, Front Controller, расчётный сервис и PHPUnit.
 - **ЛР-02:** MySQL, SQL DDL/DML, связи таблиц, PDO, MySQLi, общий интерфейс репозитория, prepared statements, API сотрудников, создание заявок с позициями в транзакции, защита от SQL injection.
+- **ЛР-03:** PHP Basics, Symfony 7.4, маршрутизация, контроллеры, HTTP Request/Response, демонстрационные Twig-страницы и functional tests.
+- **ЛР-04:** HTML/CSS-песочница, оформление `/quote` в plain PHP, общий Twig layout, Symfony Forms, Validator, CSRF, управление демо-сотрудниками, поиск/сортировка и negative tests.
 
 Модель из задания `Customer -> Order -> OrderItem` адаптирована к теме проекта, сохраняя требуемые имена таблиц: `customers` — сотрудники-заявители; `orders` — заявки в техподдержку; `order_items` — работы или позиции, относящиеся к заявке. Это учебное соответствие; в дальнейшем модель можно нормализовать и расширять под реальные требования компании.
 
@@ -259,3 +261,51 @@ php -S 127.0.0.1:8001 -t public public/index.php
 ```
 
 Порт `8001` используется отдельно от приложения ЛР-01/02, работающего на порту `8000`. Форма `/demo/customer-form` демонстрирует Forms и Validator без сохранения данных в MySQL.
+
+## Лабораторная работа № 4 — HTML, CSS, Twig, Symfony Forms и валидация
+
+ЛР-04 продолжает приложение Symfony 7.4 из `bizflow/` и добавляет отдельную HTML/CSS-песочницу в `sandbox/frontend/`.
+
+### Что добавлено
+
+- `sandbox/frontend/index.html` и `sandbox/frontend/styles.css` — семантическая HTML-страница с меню, таблицей и GET-формой расчёта стоимости; отдельный CSS без Bootstrap и других CSS-фреймворков.
+- `bizflow/public/css/frontend-basics.css` — общая адаптивная таблица стилей Symfony-приложения.
+- Общий Twig layout с блоками `title`, `stylesheets`, `body`, `javascripts`; меню и flash-сообщения вынесены в partials.
+- Управление сотрудниками: список, поиск, сортировка по разрешённому whitelist, карточка, создание и редактирование через Symfony Form.
+- DTO `CustomerInput` с серверными constraints `NotBlank`, `Email` и `Length`; CSRF-защита включена для формы.
+- Функциональные тесты на создание/редактирование, ошибки валидации, CSRF, лишние поля и XSS-экранирование.
+
+### Важная особенность хранения демонстрационных записей
+
+В рамках ЛР-04 Symfony-демо использует `CustomerSessionRepository`: новые и изменённые сотрудники хранятся в сессии конкретного браузера. Это позволяет проверить формы и сценарии POST/redirect без подключения Symfony к MySQL. Данные не являются постоянной базой и могут исчезнуть после удаления сессии. Существующая БД, PDO/MySQLi и репозитории в `plain-php/` не изменяются.
+
+### Запуск HTML/CSS-песочницы
+
+Из корня репозитория:
+
+```bash
+php -S 127.0.0.1:8081 -t sandbox/frontend
+```
+
+Откройте `http://127.0.0.1:8081/index.html`. Для остановки сервера нажмите `Ctrl+C`.
+
+### Запуск Symfony
+
+Из каталога `bizflow/`:
+
+```bash
+composer install
+php -S 127.0.0.1:8001 -t public public/index.php
+```
+
+Основные новые страницы: `/customers/new`, `/customers/{id}/edit` и `/products`. Поиск сотрудников выполняется через `?search=`, сортировка — через `?sort=name` или `?sort=email`.
+
+### Проверки ЛР-04
+
+Из корня репозитория после установки зависимостей:
+
+```bash
+bash scripts/verify-lab04.sh
+```
+
+Подробный журнал и ограничения реализации находятся в `docs/ai/lab-04.md`.

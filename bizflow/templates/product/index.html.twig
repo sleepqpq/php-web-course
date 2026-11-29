@@ -1,0 +1,35 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Товары и работы — BizFlow{% endblock %}
+
+{% block body %}
+    <p class="eyebrow">Позиции заявок</p>
+    <h1>Товары и работы</h1>
+    <p class="muted">
+        В рамках предметной области BizFlow здесь показаны демонстрационные работы и услуги,
+        встречающиеся в позициях заявок. Это не отдельный каталог MySQL.
+    </p>
+
+    <section class="card">
+        <p class="muted">Уникальных позиций: <strong>{{ products|length }}</strong></p>
+        <div class="table-scroll">
+            <table>
+                <caption>Сводный список работ из демонстрационных заявок</caption>
+                <thead>
+                <tr><th scope="col">Наименование</th><th scope="col">Цена, коп.</th><th scope="col">Встречается в заявках</th></tr>
+                </thead>
+                <tbody>
+                {% for product in products %}
+                    <tr>
+                        <td>{{ product.title }}</td>
+                        <td>{{ product.price_cents|number_format(0, ',', ' ') }}</td>
+                        <td>{{ product.order_count }}</td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="3">Пока нет демонстрационных позиций.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+{% endblock %}

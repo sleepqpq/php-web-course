@@ -31,7 +31,8 @@ try {
             . '<p>Учебный каркас корпоративной системы обработки заявок сотрудников.</p>'
             . '<ul><li><a href="/about">О проекте</a></li>'
             . '<li><a href="/health">Состояние сервиса</a></li>'
-            . '<li><a href="/customers">Список сотрудников (JSON)</a></li></ul>'
+            . '<li><a href="/customers">Список сотрудников (JSON)</a></li>'
+            . '<li><a href="/quote">Расчёт стоимости</a></li></ul>'
         );
     } elseif ($request->method === 'GET' && $request->path === '/health') {
         $response = Response::json([

@@ -1,0 +1,193 @@
+/* Базовые размеры и цвета всей страницы. */
+:root {
+    color: #1f2937;
+    background: #f3f4f6;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    line-height: 1.5;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-size: 1rem;
+}
+
+.container {
+    width: min(92%, 64rem);
+    margin-inline: auto;
+}
+
+.site-header {
+    padding: 1rem 0;
+    background: #ffffff;
+    border-bottom: 1px solid #d1d5db;
+}
+
+.site-header__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.brand {
+    color: #172033;
+    font-size: 1.25rem;
+    font-weight: 750;
+    text-decoration: none;
+}
+
+.menu {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+a {
+    color: #174ea6;
+}
+
+.card,
+.panel {
+    margin: 1rem 0;
+    padding: 1.5rem;
+    background: #ffffff;
+    border: 1px solid #d1d5db;
+    border-radius: 0.75rem;
+}
+
+h1,
+h2 {
+    margin-top: 0;
+    line-height: 1.2;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+.field {
+    display: grid;
+    align-content: start;
+    gap: 0.35rem;
+}
+
+.field input,
+.field select,
+.field textarea,
+.form-control {
+    width: 100%;
+    min-width: 0;
+    padding: 0.65rem 0.75rem;
+    border: 1px solid #6b7280;
+    border-radius: 0.35rem;
+    font: inherit;
+}
+
+.actions {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+
+button,
+.button {
+    display: inline-block;
+    padding: 0.7rem 1rem;
+    border: 1px solid #174ea6;
+    border-radius: 0.35rem;
+    color: #ffffff;
+    background: #174ea6;
+    font: inherit;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+button:hover,
+.button:hover {
+    background: #103b80;
+}
+
+.button--secondary {
+    color: #174ea6;
+    background: #ffffff;
+}
+
+.button--secondary:hover {
+    color: #ffffff;
+}
+
+/* Сохраняем заметную рамку при навигации с клавиатуры. */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+    outline: 3px solid #9a3412;
+    outline-offset: 3px;
+}
+
+.table-scroll {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #ffffff;
+}
+
+caption {
+    margin-bottom: 0.5rem;
+    text-align: left;
+}
+
+th,
+td {
+    padding: 0.75rem;
+    border-bottom: 1px solid #d1d5db;
+    text-align: left;
+    vertical-align: top;
+}
+
+th {
+    background: #eef2f7;
+}
+
+.muted,
+.site-footer {
+    color: #647087;
+}
+
+.site-footer {
+    padding: 1rem 0 2rem;
+    font-size: 0.9rem;
+}
+
+/* На небольшом экране поля располагаются в одну колонку. */
+@media (max-width: 40rem) {
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .card,
+    .panel {
+        padding: 1rem;
+    }
+
+    .site-header__inner {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}

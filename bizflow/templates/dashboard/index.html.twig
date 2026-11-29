@@ -1,0 +1,31 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Панель управления — BizFlow{% endblock %}
+
+{% block body %}
+    <p class="eyebrow">Обзор приложения</p>
+    <h1>Панель системы</h1>
+    <p class="muted">Сводная информация по демонстрационным сотрудникам и заявкам.</p>
+
+    <div class="cards">
+        <section class="card">
+            <div class="muted">Сотрудники</div>
+            <p class="metric">{{ stats.customer_count|number_format(0, ',', ' ') }}</p>
+        </section>
+        <section class="card">
+            <div class="muted">Всего заявок</div>
+            <p class="metric">{{ stats.order_count|number_format(0, ',', ' ') }}</p>
+        </section>
+        <section class="card">
+            <div class="muted">Активные заявки</div>
+            <p class="metric">{{ stats.active_order_count|number_format(0, ',', ' ') }}</p>
+        </section>
+    </div>
+
+    <section class="card">
+        <h2>Быстрые действия</h2>
+        <p><a href="{{ path('app_customer_new') }}">Добавить сотрудника</a></p>
+        <p><a href="{{ path('app_customer_index') }}">Открыть справочник клиентов</a></p>
+        <p><a href="{{ path('app_order_index') }}">Просмотреть заявки</a></p>
+    </section>
+{% endblock %}

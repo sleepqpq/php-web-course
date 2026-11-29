@@ -4,15 +4,15 @@
 
 {% block body %}
     <section class="panel">
-        <p class="tag">Лабораторная работа № 3 · Symfony 7.4</p>
+        <p class="tag">PHP Web Course · Symfony 7.4</p>
         <h1>Корпоративная система заявок техподдержки</h1>
-        <p>BizFlow — учебное приложение для просмотра сотрудников и заявок в техническую поддержку компании.</p>
-        <p>В этом приложении демонстрируются маршрутизация Symfony, контроллеры, HTTP Request/Response, Twig, формы и валидация.</p>
-        <a class="button" href="{{ path('app_dashboard') }}">Открыть панель</a>
+        <p>BizFlow — учебное приложение для учёта сотрудников-заявителей и заявок на техническую поддержку компании.</p>
+        <p>В интерфейсе используются HTML, CSS, Twig, Symfony Forms и серверная валидация данных.</p>
+        <a class="button" href="{{ path('app_dashboard') }}">Открыть панель управления</a>
     </section>
     <div class="cards">
-        <section class="card"><h2>Сотрудники</h2><p>Список заявителей и карточки сотрудников.</p><a href="{{ path('app_customer_index') }}">Перейти к сотрудникам</a></section>
-        <section class="card"><h2>Заявки</h2><p>Заявки на обслуживание и связанные работы.</p><a href="{{ path('app_order_index') }}">Перейти к заявкам</a></section>
-        <section class="card"><h2>HTTP API</h2><p>JSON-проверка состояния приложения.</p><a href="{{ path('app_health') }}">Открыть /health</a></section>
+        <section class="card"><h2>Клиенты</h2><p>Поиск, сортировка, добавление и редактирование сотрудников.</p><a href="{{ path('app_customer_index') }}">Перейти к клиентам</a></section>
+        <section class="card"><h2>Заказы</h2><p>Заявки в техническую поддержку и связанные работы.</p><a href="{{ path('app_order_index') }}">Перейти к заказам</a></section>
+        <section class="card"><h2>Товары</h2><p>Демонстрационный перечень работ из позиций заявок.</p><a href="{{ path('app_product_index') }}">Открыть перечень</a></section>
     </div>
 {% endblock %}

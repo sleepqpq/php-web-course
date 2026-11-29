@@ -12,3 +12,9 @@
 /bizflow/.env
 /bizflow/.env.*
 !/bizflow/.env.example
+
+# Локальные зависимости и кэш Symfony-приложения
+/bizflow/vendor/
+/bizflow/var/
+/bizflow/.phpunit.cache/
+/bizflow/.phpunit.result.cache

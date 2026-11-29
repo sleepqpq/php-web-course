@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>BizFlow — учебная страница HTML</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="site-header">
+    <div class="container site-header__inner">
+        <a class="brand" href="#top">BizFlow</a>
+        <nav aria-label="Навигация по странице">
+            <ul class="menu">
+                <li><a href="#quote">Расчёт стоимости</a></li>
+                <li><a href="#customers">Клиенты</a></li>
+            </ul>
+        </nav>
+    </div>
+</header>
+
+<main class="container" id="top">
+    <section id="quote" class="card">
+        <h1>Расчёт стоимости заказа</h1>
+        <p>
+            Введите количество, цену за единицу и скидку. В этой учебной
+            песочнице цена передаётся в копейках, а форма только отправляет
+            параметры в адресной строке — расчёт выполняется отдельно в PHP-приложении.
+        </p>
+
+        <form id="quote-form" class="form-grid" action="/index.html" method="get">
+            <div class="field">
+                <label for="qty">Количество</label>
+                <input id="qty" name="qty" type="number" min="1" step="1" value="10" required>
+            </div>
+            <div class="field">
+                <label for="price">Цена за единицу, коп.</label>
+                <input id="price" name="price" type="number" min="1" step="1" value="1250" required>
+            </div>
+            <div class="field">
+                <label for="discount">Скидка, %</label>
+                <input id="discount" name="discount" type="number" min="0" max="50" step="1" value="7" required>
+            </div>
+            <div class="actions">
+                <button type="submit">Отправить параметры</button>
+            </div>
+        </form>
+        <p class="muted">После отправки параметры qty, price и discount появятся в URL.</p>
+    </section>
+
+    <section id="customers" class="card">
+        <h2>Учебные клиенты</h2>
+        <div class="table-scroll">
+            <table>
+                <caption>Демонстрационные данные, не связанные с базой данных</caption>
+                <thead>
+                <tr>
+                    <th scope="col">ID</th>
+                    <th scope="col">Имя</th>
+                    <th scope="col">Email</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr><td>1</td><td>Анна Смирнова</td><td>anna@example.test</td></tr>
+                <tr><td>2</td><td>Иван Петров</td><td>ivan@example.test</td></tr>
+                <tr><td>3</td><td>Сергей Кузнецов</td><td>sergey@example.test</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+
+<footer class="container site-footer">
+    <p>Учебный проект BizFlow · лабораторная работа № 4</p>
+</footer>
+</body>
+</html>

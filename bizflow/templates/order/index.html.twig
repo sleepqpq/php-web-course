@@ -1,23 +1,30 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Заявки — BizFlow{% endblock %}
+{% block title %}Заказы — BizFlow{% endblock %}
 
 {% block body %}
-    <h1>Заявки в техническую поддержку</h1>
-    <table>
-        <thead><tr><th>№</th><th>Заявитель</th><th>Тема</th><th>Статус</th><th>Сумма, центы</th></tr></thead>
-        <tbody>
-        {% for row in orders_with_customers %}
-            <tr>
-                <td><a href="{{ path('app_order_show', {id: row.order.id}) }}">{{ row.order.id }}</a></td>
-                <td>{{ row.customer.name|default('Неизвестный сотрудник') }}</td>
-                <td>{{ row.order.title }}</td>
-                <td><span class="tag">{{ row.order.status }}</span></td>
-                <td>{{ row.order.total_cents }}</td>
-            </tr>
-        {% else %}
-            <tr><td colspan="5">Заявок пока нет.</td></tr>
-        {% endfor %}
-        </tbody>
-    </table>
+    <p class="eyebrow">Техническая поддержка</p>
+    <h1>Заявки сотрудников</h1>
+    <p class="muted">Демонстрационные заявки и их связь с сотрудниками-заявителями.</p>
+    <section class="card">
+        <div class="table-scroll">
+            <table>
+                <caption>Список заявок</caption>
+                <thead><tr><th scope="col">№</th><th scope="col">Заявитель</th><th scope="col">Тема</th><th scope="col">Статус</th><th scope="col">Сумма, коп.</th></tr></thead>
+                <tbody>
+                {% for row in orders_with_customers %}
+                    <tr>
+                        <td><a href="{{ path('app_order_show', {id: row.order.id}) }}">{{ row.order.id }}</a></td>
+                        <td>{{ row.customer.name|default('Неизвестный сотрудник') }}</td>
+                        <td>{{ row.order.title }}</td>
+                        <td><span class="tag">{{ row.order.status|replace({'_': ' '}) }}</span></td>
+                        <td>{{ row.order.total_cents|number_format(0, ',', ' ') }}</td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="5">Заявок пока нет.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
 {% endblock %}

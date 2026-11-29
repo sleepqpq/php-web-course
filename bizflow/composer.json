@@ -1,7 +1,7 @@
 {
     "name": "course/bizflow",
     "type": "project",
-    "description": "Учебное Symfony-приложение BizFlow для лабораторной работы 03",
+    "description": "Учебное Symfony-приложение BizFlow для лабораторных работ 03–04",
     "license": "proprietary",
     "require": {
         "php": ">=8.2",

@@ -10,25 +10,34 @@ namespace App\Service;
  */
 final class DemoDataProvider
 {
-    /** @var array<int, array{id:int, name:string, email:string, department:string}> */
+    /** @var array<int, array{id:int, name:string, email:string, department:string, phone:string, company:string, comment:string}> */
     private const CUSTOMERS = [
         1 => [
             'id' => 1,
             'name' => 'Иван Петров',
             'email' => 'ivan.petrov@company.test',
             'department' => 'ИТ-отдел',
+            'phone' => '+7 900 111-22-33',
+            'company' => 'ИТ-отдел',
+            'comment' => 'Основной заявитель технической поддержки.',
         ],
         2 => [
             'id' => 2,
             'name' => 'Анна Смирнова',
             'email' => 'anna.smirnova@company.test',
             'department' => 'Бухгалтерия',
+            'phone' => '+7 900 222-33-44',
+            'company' => 'Бухгалтерия',
+            'comment' => '',
         ],
         3 => [
             'id' => 3,
             'name' => 'Сергей Кузнецов',
             'email' => 'sergey.kuznetsov@company.test',
             'department' => 'Отдел продаж',
+            'phone' => '+7 900 333-44-55',
+            'company' => 'Отдел продаж',
+            'comment' => '',
         ],
     ];
 
@@ -76,13 +85,13 @@ final class DemoDataProvider
         ],
     ];
 
-    /** @return list<array{id:int, name:string, email:string, department:string}> */
+    /** @return list<array{id:int, name:string, email:string, department:string, phone:string, company:string, comment:string}> */
     public function getCustomers(): array
     {
         return array_values(self::CUSTOMERS);
     }
 
-    /** @return array{id:int, name:string, email:string, department:string}|null */
+    /** @return array{id:int, name:string, email:string, department:string, phone:string, company:string, comment:string}|null */
     public function getCustomer(int $id): ?array
     {
         return self::CUSTOMERS[$id] ?? null;
@@ -109,7 +118,7 @@ final class DemoDataProvider
         ));
     }
 
-    /** @return array{id:int, name:string, email:string, department:string}|null */
+    /** @return array{id:int, name:string, email:string, department:string, phone:string, company:string, comment:string}|null */
     public function getCustomerForOrder(int $customerId): ?array
     {
         return $this->getCustomer($customerId);
@@ -128,6 +137,34 @@ final class DemoDataProvider
         }
 
         return $result;
+    }
+
+    /**
+     * Возвращает демонстрационный перечень работ, встречающихся в позициях заявок.
+     * В предметной области курса это услуги/работы внутри OrderItem, а не отдельная БД товаров.
+     *
+     * @return list<array{title:string, price_cents:int, order_count:int}>
+     */
+    public function getWorkCatalog(): array
+    {
+        $catalog = [];
+
+        foreach ($this->getOrders() as $order) {
+            foreach ($order['items'] as $item) {
+                $title = $item['title'];
+                if (!isset($catalog[$title])) {
+                    $catalog[$title] = [
+                        'title' => $title,
+                        'price_cents' => $item['price_cents'],
+                        'order_count' => 0,
+                    ];
+                }
+
+                $catalog[$title]['order_count']++;
+            }
+        }
+
+        return array_values($catalog);
     }
 
     /** @return array{customer_count:int, order_count:int, active_order_count:int} */

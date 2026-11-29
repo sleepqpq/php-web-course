@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Service\CustomerSessionRepository;
 use App\Service\DemoDataProvider;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
@@ -19,10 +21,16 @@ final class HomeController extends AbstractController
     }
 
     #[Route('/dashboard', name: 'app_dashboard', methods: ['GET'])]
-    public function dashboard(DemoDataProvider $dataProvider): Response
-    {
-        return $this->render('home/dashboard.html.twig', [
-            'stats' => $dataProvider->getDashboardStats(),
+    public function dashboard(
+        Request $request,
+        DemoDataProvider $dataProvider,
+        CustomerSessionRepository $customerRepository,
+    ): Response {
+        $stats = $dataProvider->getDashboardStats();
+        $stats['customer_count'] = count($customerRepository->all($request->getSession()));
+
+        return $this->render('dashboard/index.html.twig', [
+            'stats' => $stats,
         ]);
     }
 

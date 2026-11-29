@@ -1,23 +1,67 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Сотрудники — BizFlow{% endblock %}
+{% block title %}Клиенты — BizFlow{% endblock %}
 
 {% block body %}
-    <h1>Сотрудники</h1>
-    <p class="muted">Демонстрационные заявители корпоративной системы.</p>
-    <table>
-        <thead><tr><th>ID</th><th>ФИО</th><th>Email</th><th>Отдел</th></tr></thead>
-        <tbody>
-        {% for customer in customers %}
-            <tr>
-                <td>{{ customer.id }}</td>
-                <td><a href="{{ path('app_customer_show', {id: customer.id}) }}">{{ customer.name }}</a></td>
-                <td>{{ customer.email }}</td>
-                <td>{{ customer.department }}</td>
-            </tr>
-        {% else %}
-            <tr><td colspan="4">Сотрудников пока нет.</td></tr>
-        {% endfor %}
-        </tbody>
-    </table>
+    <section class="page-heading">
+        <div>
+            <p class="eyebrow">Справочник заявителей</p>
+            <h1>Клиенты и сотрудники</h1>
+            <p class="muted">В демонстрационном интерфейсе можно искать, сортировать, добавлять и редактировать записи.</p>
+        </div>
+        <a class="button" href="{{ path('app_customer_new') }}">Добавить сотрудника</a>
+    </section>
+
+    <section class="card">
+        <form method="get" action="{{ path('app_customer_index') }}" class="filter-form">
+            <div class="field">
+                <label for="search">Поиск по имени, email, телефону или компании</label>
+                <input id="search" name="search" type="search" value="{{ search }}" placeholder="Введите поисковый запрос">
+            </div>
+            <div class="field">
+                <label for="sort">Сортировка</label>
+                <select id="sort" name="sort">
+                    <option value="name"{% if sort == 'name' %} selected{% endif %}>По имени</option>
+                    <option value="email"{% if sort == 'email' %} selected{% endif %}>По email</option>
+                </select>
+            </div>
+            <div class="actions">
+                <button type="submit">Применить</button>
+                <a class="button button--secondary" href="{{ path('app_customer_index') }}">Сбросить</a>
+            </div>
+        </form>
+    </section>
+
+    <section class="card">
+        <p class="muted">Найдено записей: <strong>{{ customers|length }}</strong></p>
+        <div class="table-scroll">
+            <table>
+                <caption>Список сотрудников-заявителей</caption>
+                <thead>
+                <tr>
+                    <th scope="col">ID</th>
+                    <th scope="col">ФИО</th>
+                    <th scope="col">Email</th>
+                    <th scope="col">Телефон</th>
+                    <th scope="col">Компания / отдел</th>
+                    <th scope="col">Действие</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for customer in customers %}
+                    <tr>
+                        <td>{{ customer.id }}</td>
+                        <td><a href="{{ path('app_customer_show', {id: customer.id}) }}">{{ customer.name }}</a></td>
+                        <td>{{ customer.email|lower }}</td>
+                        <td>{{ customer.phone|default('Не указан') }}</td>
+                        <td>{{ customer.company|default('Не указана') }}</td>
+                        <td><a href="{{ path('app_customer_edit', {id: customer.id}) }}">Изменить</a></td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="6">По заданным условиям сотрудники не найдены.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
 {% endblock %}
