@@ -1,25 +1,6 @@
 {% extends 'base.html.twig' %}
-
-{% block title %}Заявка №{{ order.id }} — BizFlow{% endblock %}
-
+{% block title %}{{ order.orderNumber }} — BizFlow{% endblock %}
 {% block body %}
-    <h1>Заявка №{{ order.id }}</h1>
-    <section class="panel">
-        <p><strong>Тема:</strong> {{ order.title }}</p>
-        <p><strong>Заявитель:</strong> {{ customer.name|default('Неизвестный сотрудник') }}</p>
-        <p><strong>Статус:</strong> <span class="tag">{{ order.status }}</span></p>
-        <p><strong>Итоговая сумма:</strong> {{ order.total_cents }} центов</p>
-    </section>
-    <h2>Позиции заявки</h2>
-    <table>
-        <thead><tr><th>Наименование</th><th>Количество</th><th>Цена, центы</th></tr></thead>
-        <tbody>
-        {% for item in order.items %}
-            <tr><td>{{ item.title }}</td><td>{{ item.quantity }}</td><td>{{ item.price_cents }}</td></tr>
-        {% else %}
-            <tr><td colspan="3">Позиции отсутствуют.</td></tr>
-        {% endfor %}
-        </tbody>
-    </table>
-    <p><a href="{{ path('app_order_index') }}">Вернуться к списку заявок</a></p>
+<p class="eyebrow">Заявка №{{ order.id }}</p><h1>{{ order.orderNumber }}</h1><section class="card detail-grid"><div><span class="detail-label">Заявитель</span><p><a href="{{ path('app_customer_show',{id:order.customer.id}) }}">{{ order.customer.name }}</a></p></div><div><span class="detail-label">Статус</span><p>{{ order.status }}</p></div><div><span class="detail-label">Создана</span><p>{{ order.createdAt|date('d.m.Y H:i') }}</p></div><div><span class="detail-label">Обновлена</span><p>{{ order.updatedAt|date('d.m.Y H:i') }}</p></div><div><span class="detail-label">Сумма</span><p><strong>{{ (order.totalCents/100)|number_format(2,',',' ') }} ₽</strong></p></div></section>
+<section class="card"><h2>Позиции заявки</h2><table><thead><tr><th>Товар / услуга</th><th>Артикул</th><th>Количество</th><th>Цена на момент заявки</th><th>Сумма</th></tr></thead><tbody>{% for item in order.items %}<tr><td>{{ item.product.name }}</td><td>{{ item.product.sku }}</td><td>{{ item.quantity }}</td><td>{{ (item.unitPriceCents/100)|number_format(2,',',' ') }} ₽</td><td>{{ (item.lineTotalCents/100)|number_format(2,',',' ') }} ₽</td></tr>{% else %}<tr><td colspan="5">Нет позиций.</td></tr>{% endfor %}</tbody></table></section><p><a href="{{ path('app_order_index') }}">Вернуться к списку заявок</a></p>
 {% endblock %}

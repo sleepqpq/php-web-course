@@ -1,38 +1,8 @@
 {% extends 'base.html.twig' %}
-
 {% block title %}{{ customer.name }} — BizFlow{% endblock %}
-
 {% block body %}
-    <section class="page-heading">
-        <div>
-            <p class="eyebrow">Карточка сотрудника №{{ customer.id }}</p>
-            <h1>{{ customer.name }}</h1>
-        </div>
-        <a class="button" href="{{ path('app_customer_edit', {id: customer.id}) }}">Редактировать</a>
-    </section>
-
-    <section class="card detail-grid">
-        <div><span class="detail-label">Электронная почта</span><p>{{ customer.email|lower }}</p></div>
-        <div><span class="detail-label">Телефон</span><p>{{ customer.phone|default('Не указан') }}</p></div>
-        <div><span class="detail-label">Компания / отдел</span><p>{{ customer.company|default('Не указана') }}</p></div>
-        <div class="detail-grid__wide"><span class="detail-label">Комментарий</span><p>{{ customer.comment|default('Комментарий не указан') }}</p></div>
-    </section>
-
-    <section class="card">
-        <h2>Заявки сотрудника</h2>
-        {% if orders is not empty %}
-            <ul class="link-list">
-                {% for order in orders %}
-                    <li>
-                        <a href="{{ path('app_order_show', {id: order.id}) }}">Заявка №{{ order.id }} — {{ order.title }}</a>
-                        <span class="tag">{{ order.status|replace({'_': ' '}) }}</span>
-                    </li>
-                {% endfor %}
-            </ul>
-        {% else %}
-            <p class="muted">У сотрудника пока нет заявок в демонстрационном наборе.</p>
-        {% endif %}
-    </section>
-
-    <p><a href="{{ path('app_customer_index') }}">Вернуться к списку клиентов</a></p>
+<section class="page-heading"><div><p class="eyebrow">Карточка сотрудника №{{ customer.id }}</p><h1>{{ customer.name }}</h1></div><a class="button" href="{{ path('app_customer_edit',{id:customer.id}) }}">Редактировать</a></section>
+<section class="card detail-grid"><div><span class="detail-label">Email</span><p>{{ customer.email|lower }}</p></div><div><span class="detail-label">Телефон</span><p>{{ customer.phone|default('Не указан') }}</p></div><div><span class="detail-label">Компания / отдел</span><p>{{ customer.company|default('Не указана') }}</p></div><div><span class="detail-label">Создан</span><p>{{ customer.createdAt|date('d.m.Y H:i') }}</p></div><div><span class="detail-label">Тип</span><p>{{ customer.vip?'VIP':'Обычный' }}</p></div><div><span class="detail-label">Состояние</span><p>{{ customer.active?'Активен':'Отключён' }}</p></div><div class="detail-grid__wide"><span class="detail-label">Комментарий</span><p>{{ customer.comment|default('Комментарий не указан') }}</p></div></section>
+<section class="card"><h2>История заявок</h2>{% if orders is not empty %}<div class="table-scroll"><table><thead><tr><th>Номер</th><th>Статус</th><th>Создана</th><th>Сумма, ₽</th></tr></thead><tbody>{% for order in orders %}<tr><td><a href="{{ path('app_order_show',{id:order.id}) }}">{{ order.orderNumber }}</a></td><td>{{ order.status }}</td><td>{{ order.createdAt|date('d.m.Y') }}</td><td>{{ (order.totalCents/100)|number_format(2,',',' ') }}</td></tr>{% endfor %}</tbody></table></div>{% else %}<p class="muted">У сотрудника пока нет заявок.</p>{% endif %}</section>
+<p><a href="{{ path('app_customer_index') }}">Вернуться к списку сотрудников</a></p>
 {% endblock %}

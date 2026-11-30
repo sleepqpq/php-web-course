@@ -1,30 +1,6 @@
 {% extends 'base.html.twig' %}
-
-{% block title %}Заказы — BizFlow{% endblock %}
-
+{% block title %}Заявки — BizFlow{% endblock %}
 {% block body %}
-    <p class="eyebrow">Техническая поддержка</p>
-    <h1>Заявки сотрудников</h1>
-    <p class="muted">Демонстрационные заявки и их связь с сотрудниками-заявителями.</p>
-    <section class="card">
-        <div class="table-scroll">
-            <table>
-                <caption>Список заявок</caption>
-                <thead><tr><th scope="col">№</th><th scope="col">Заявитель</th><th scope="col">Тема</th><th scope="col">Статус</th><th scope="col">Сумма, коп.</th></tr></thead>
-                <tbody>
-                {% for row in orders_with_customers %}
-                    <tr>
-                        <td><a href="{{ path('app_order_show', {id: row.order.id}) }}">{{ row.order.id }}</a></td>
-                        <td>{{ row.customer.name|default('Неизвестный сотрудник') }}</td>
-                        <td>{{ row.order.title }}</td>
-                        <td><span class="tag">{{ row.order.status|replace({'_': ' '}) }}</span></td>
-                        <td>{{ row.order.total_cents|number_format(0, ',', ' ') }}</td>
-                    </tr>
-                {% else %}
-                    <tr><td colspan="5">Заявок пока нет.</td></tr>
-                {% endfor %}
-                </tbody>
-            </table>
-        </div>
-    </section>
+<section class="page-heading"><div><p class="eyebrow">Техническая поддержка</p><h1>Заявки сотрудников</h1><p class="muted">Список загружается Doctrine и разбит на страницы.</p></div></section>
+<section class="card"><form method="get" action="{{ path('app_order_index') }}" class="filter-form"><div class="field"><label for="status">Статус</label><select id="status" name="status"><option value="">Все статусы</option>{% for value,label in statuses %}<option value="{{ value }}"{% if selected_status==value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></div><div class="actions"><button type="submit">Фильтровать</button></div></form><div class="table-scroll"><table><thead><tr><th>Номер</th><th>Заявитель</th><th>Статус</th><th>Создана</th><th>Сумма</th></tr></thead><tbody>{% for order in pagination.items %}<tr><td><a href="{{ path('app_order_show',{id:order.id}) }}">{{ order.orderNumber }}</a></td><td>{{ order.customer.name }}</td><td>{{ statuses[order.status] }}</td><td>{{ order.createdAt|date('d.m.Y') }}</td><td>{{ (pagination.order_totals[order.id]/100)|number_format(2,',',' ') }} ₽</td></tr>{% else %}<tr><td colspan="5">Заявки не найдены.</td></tr>{% endfor %}</tbody></table></div><div class="pagination"><span>Найдено: {{ pagination.totalItems }}</span>{% if pagination.page>1 %}<a href="{{ path('app_order_index',{page:pagination.page-1,status:selected_status}) }}">← Назад</a>{% endif %}<span>Страница {{ pagination.page }} из {{ pagination.totalPages }}</span>{% if pagination.page<pagination.totalPages %}<a href="{{ path('app_order_index',{page:pagination.page+1,status:selected_status}) }}">Вперёд →</a>{% endif %}</div></section>
 {% endblock %}

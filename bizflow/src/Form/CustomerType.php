@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Form;
 
-use App\Model\CustomerInput;
+use App\Entity\Customer;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\EmailType;
 use Symfony\Component\Form\Extension\Core\Type\SubmitType;
@@ -22,6 +22,7 @@ final class CustomerType extends AbstractType
             ->add('name', TextType::class, [
                 'label' => 'ФИО сотрудника',
                 'required' => true,
+                'empty_data' => '',
                 'attr' => [
                     'autocomplete' => 'name',
                     'maxlength' => 255,
@@ -33,6 +34,7 @@ final class CustomerType extends AbstractType
             ->add('email', EmailType::class, [
                 'label' => 'Электронная почта',
                 'required' => true,
+                'empty_data' => '',
                 'attr' => [
                     'autocomplete' => 'email',
                     'maxlength' => 255,
@@ -83,7 +85,7 @@ final class CustomerType extends AbstractType
     public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefaults([
-            'data_class' => CustomerInput::class,
+            'data_class' => Customer::class,
             'csrf_protection' => true,
             'csrf_token_id' => 'customer_form',
         ]);

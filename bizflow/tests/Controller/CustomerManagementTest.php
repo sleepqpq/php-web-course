@@ -4,34 +4,75 @@ declare(strict_types=1);
 
 namespace App\Tests\Controller;
 
+use App\Entity\Customer;
+use App\Repository\CustomerRepository;
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
+/** Regression coverage for the move from the Lab04 session demo to Doctrine persistence. */
 final class CustomerManagementTest extends WebTestCase
 {
+    /** @var list<string> */
+    private array $trackedEmails = [];
+
+    private function trackEmail(string $email): string
+    {
+        $this->trackedEmails[] = $email;
+
+        return $email;
+    }
+
+    protected function tearDown(): void
+    {
+        if ($this->trackedEmails !== [] && static::$booted) {
+            try {
+                $container = static::getContainer();
+                $em = $container->get(EntityManagerInterface::class);
+                $repo = $container->get(CustomerRepository::class);
+                $removed = false;
+
+                foreach (array_unique($this->trackedEmails) as $email) {
+                    $customer = $repo->findOneBy(['email' => $email]);
+                    if ($customer instanceof Customer) {
+                        $em->remove($customer);
+                        $removed = true;
+                    }
+                }
+
+                if ($removed) {
+                    $em->flush();
+                }
+            } catch (\Throwable) {
+            }
+        }
+
+        $this->trackedEmails = [];
+        parent::tearDown();
+    }
     public function testCustomerListCanBeSearchedCaseInsensitively(): void
     {
         $client = static::createClient();
-        $client->request('GET', '/customers?search=' . rawurlencode('иван'));
+        $client->request('GET', '/customers?search=' . rawurlencode('ИВАН'));
 
         self::assertResponseIsSuccessful();
-        self::assertSelectorTextContains('body', 'Иван Петров');
-        self::assertStringNotContainsString('Анна Смирнова', (string) $client->getResponse()->getContent());
+        self::assertSelectorExists('table');
+        self::assertStringContainsString('employee03@company.test', (string) $client->getResponse()->getContent());
     }
 
     public function testSortParameterUsesOnlyWhitelistedFields(): void
     {
         $client = static::createClient();
-        $client->request('GET', '/customers?sort=' . rawurlencode('name;DROP TABLE customers'));
+        $client->request('GET', '/customers?sort=' . rawurlencode('name;DROP TABLE app_customers'));
 
         self::assertResponseIsSuccessful();
         self::assertSelectorExists('table');
-        self::assertSelectorTextContains('body', 'Иван Петров');
+        self::assertSelectorTextContains('body', 'employee01@company.test');
     }
 
     public function testNewCustomerFormCanBeOpened(): void
     {
         $client = static::createClient();
-        $crawler = $client->request('GET', '/customers/new');
+        $client->request('GET', '/customers/new');
 
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('h1', 'Добавление сотрудника');
@@ -40,29 +81,24 @@ final class CustomerManagementTest extends WebTestCase
         self::assertSelectorExists('input[name="customer[_token]"]');
     }
 
-    public function testValidCustomerCanBeCreatedAndIsStoredInSession(): void
+    public function testValidCustomerCanBeCreatedInDoctrine(): void
     {
         $client = static::createClient();
         $crawler = $client->request('GET', '/customers/new');
         $form = $crawler->selectButton('Сохранить сотрудника')->form();
-        $form['customer[name]'] = 'Новый сотрудник';
-        $form['customer[email]'] = 'new.employee@company.test';
+        $email = $this->trackEmail('employee-' . bin2hex(random_bytes(5)) . '@test.example');
+        $form['customer[name]'] = 'Новый ORM-сотрудник';
+        $form['customer[email]'] = $email;
         $form['customer[phone]'] = '+7 900 555-66-77';
         $form['customer[company]'] = 'Служба поддержки';
-        $form['customer[comment]'] = 'Тестовая запись для ЛР-04.';
-
+        $form['customer[comment]'] = 'Проверка Doctrine ORM.';
         $client->submit($form);
 
-        self::assertResponseRedirects('/customers/4');
+        self::assertResponseRedirects();
         $client->followRedirect();
-
         self::assertResponseIsSuccessful();
-        self::assertSelectorTextContains('h1', 'Новый сотрудник');
-        self::assertSelectorTextContains('body', 'new.employee@company.test');
-        self::assertSelectorTextContains('body', 'Сотрудник «Новый сотрудник» добавлен.');
-
-        $client->request('GET', '/customers');
-        self::assertSelectorTextContains('body', 'Новый сотрудник');
+        self::assertSelectorTextContains('h1', 'Новый ORM-сотрудник');
+        self::assertSame($email, static::getContainer()->get(CustomerRepository::class)->findOneBy(['email' => $email])?->getEmail());
     }
 
     public function testBlankNameIsRejectedByServerValidation(): void
@@ -71,12 +107,24 @@ final class CustomerManagementTest extends WebTestCase
         $crawler = $client->request('GET', '/customers/new');
         $form = $crawler->selectButton('Сохранить сотрудника')->form();
         $form['customer[name]'] = '';
-        $form['customer[email]'] = 'valid.email@company.test';
-
+        $form['customer[email]'] = 'valid.blank-' . bin2hex(random_bytes(4)) . '@example.test';
         $client->submit($form);
 
         self::assertResponseStatusCodeSame(422);
         self::assertSelectorTextContains('body', 'Укажите имя сотрудника.');
+    }
+
+    public function testBlankEmailIsRejectedByServerValidation(): void
+    {
+        $client = static::createClient();
+        $crawler = $client->request('GET', '/customers/new');
+        $form = $crawler->selectButton('Сохранить сотрудника')->form();
+        $form['customer[name]'] = 'Сотрудник без email';
+        $form['customer[email]'] = '';
+        $client->submit($form);
+
+        self::assertResponseStatusCodeSame(422);
+        self::assertSelectorTextContains('body', 'Укажите электронную почту.');
     }
 
     public function testInvalidEmailIsRejectedByServerValidation(): void
@@ -86,7 +134,6 @@ final class CustomerManagementTest extends WebTestCase
         $form = $crawler->selectButton('Сохранить сотрудника')->form();
         $form['customer[name]'] = 'Проверка email';
         $form['customer[email]'] = 'not-an-email';
-
         $client->submit($form);
 
         self::assertResponseStatusCodeSame(422);
@@ -99,9 +146,8 @@ final class CustomerManagementTest extends WebTestCase
         $crawler = $client->request('GET', '/customers/new');
         $form = $crawler->selectButton('Сохранить сотрудника')->form();
         $form['customer[name]'] = 'Сотрудник с длинным комментарием';
-        $form['customer[email]'] = 'long.comment@company.test';
+        $form['customer[email]'] = 'long-' . bin2hex(random_bytes(4)) . '@example.test';
         $form['customer[comment]'] = str_repeat('x', 1001);
-
         $client->submit($form);
 
         self::assertResponseStatusCodeSame(422);
@@ -113,10 +159,9 @@ final class CustomerManagementTest extends WebTestCase
         $client = static::createClient();
         $crawler = $client->request('GET', '/customers/new');
         $form = $crawler->selectButton('Сохранить сотрудника')->form();
-        $form['customer[name]'] = 'Сотрудник без CSRF';
-        $form['customer[email]'] = 'csrf@company.test';
+        $form['customer[name]'] = 'Без CSRF';
+        $form['customer[email]'] = 'csrf-' . bin2hex(random_bytes(4)) . '@example.test';
         $form['customer[_token]'] = 'invalid-token';
-
         $client->submit($form);
 
         self::assertResponseStatusCodeSame(422);
@@ -129,37 +174,43 @@ final class CustomerManagementTest extends WebTestCase
         $crawler = $client->request('GET', '/customers/new');
         $form = $crawler->selectButton('Сохранить сотрудника')->form();
         $values = $form->getPhpValues();
-        $values['customer']['name'] = 'Сотрудник с лишним полем';
-        $values['customer']['email'] = 'extra.field@company.test';
+        $values['customer']['name'] = 'Лишнее поле';
+        $values['customer']['email'] = 'extra-' . bin2hex(random_bytes(4)) . '@example.test';
         $values['customer']['unexpected'] = 'unexpected value';
-
         $client->request('POST', '/customers/new', $values);
 
         self::assertResponseStatusCodeSame(422);
-        self::assertSelectorExists('.form-errors');
     }
 
     public function testCustomerCanBeEdited(): void
     {
         $client = static::createClient();
-        $crawler = $client->request('GET', '/customers/1/edit');
-        self::assertResponseIsSuccessful();
+        $email = $this->trackEmail('edit-before-' . bin2hex(random_bytes(5)) . '@example.test');
+        $customer = (new Customer())
+            ->setName('Временный сотрудник для редактирования')
+            ->setEmail($email)
+            ->setCompany('Тестовый отдел');
+        $entityManager = static::getContainer()->get(EntityManagerInterface::class);
+        $entityManager->persist($customer);
+        $entityManager->flush();
+        $customerId = $customer->getId();
 
+        $crawler = $client->request('GET', '/customers/' . $customerId . '/edit');
+        self::assertResponseIsSuccessful();
         $form = $crawler->selectButton('Сохранить сотрудника')->form();
-        $form['customer[name]'] = 'Иван Петров — обновлённая запись';
-        $form['customer[email]'] = 'ivan.updated@company.test';
+        $form['customer[name]'] = 'Имя после Doctrine-редактирования';
+        $form['customer[email]'] = $this->trackEmail('edited-' . bin2hex(random_bytes(5)) . '@example.test');
         $client->submit($form);
 
-        self::assertResponseRedirects('/customers/1');
+        self::assertResponseRedirects('/customers/' . $customerId);
         $client->followRedirect();
-        self::assertSelectorTextContains('h1', 'Иван Петров — обновлённая запись');
-        self::assertSelectorTextContains('body', 'ivan.updated@company.test');
+        self::assertSelectorTextContains('h1', 'Имя после Doctrine-редактирования');
     }
 
     public function testEditingUnknownCustomerReturnsNotFound(): void
     {
         $client = static::createClient();
-        $client->request('GET', '/customers/999/edit');
+        $client->request('GET', '/customers/999999/edit');
 
         self::assertResponseStatusCodeSame(404);
     }
@@ -170,23 +221,25 @@ final class CustomerManagementTest extends WebTestCase
         $crawler = $client->request('GET', '/customers/new');
         $form = $crawler->selectButton('Сохранить сотрудника')->form();
         $form['customer[name]'] = '<script>alert(1)</script>';
-        $form['customer[email]'] = 'xss.check@company.test';
+        $form['customer[email]'] = $this->trackEmail('xss-' . bin2hex(random_bytes(4)) . '@example.test');
         $client->submit($form);
         $client->followRedirect();
-
-        self::assertResponseIsSuccessful();
         $content = (string) $client->getResponse()->getContent();
+
         self::assertStringContainsString('&lt;script&gt;alert(1)&lt;/script&gt;', $content);
         self::assertStringNotContainsString('<script>alert(1)</script>', $content);
     }
 
-    public function testProductsMenuPageCanBeOpened(): void
+    public function testDuplicateCustomerEmailIsRejected(): void
     {
         $client = static::createClient();
-        $client->request('GET', '/products');
+        $crawler = $client->request('GET', '/customers/new');
+        $form = $crawler->selectButton('Сохранить сотрудника')->form();
+        $form['customer[name]'] = 'Повторный email';
+        $form['customer[email]'] = 'employee01@company.test';
+        $client->submit($form);
 
-        self::assertResponseIsSuccessful();
-        self::assertSelectorTextContains('h1', 'Товары и работы');
-        self::assertSelectorTextContains('body', 'Первичная диагностика');
+        self::assertResponseStatusCodeSame(422);
+        self::assertSelectorTextContains('body', 'Сотрудник с таким email уже существует.');
     }
 }

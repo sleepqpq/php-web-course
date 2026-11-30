@@ -1,31 +1,8 @@
 {% extends 'base.html.twig' %}
-
 {% block title %}Панель управления — BizFlow{% endblock %}
-
 {% block body %}
-    <p class="eyebrow">Обзор приложения</p>
-    <h1>Панель системы</h1>
-    <p class="muted">Сводная информация по демонстрационным сотрудникам и заявкам.</p>
-
-    <div class="cards">
-        <section class="card">
-            <div class="muted">Сотрудники</div>
-            <p class="metric">{{ stats.customer_count|number_format(0, ',', ' ') }}</p>
-        </section>
-        <section class="card">
-            <div class="muted">Всего заявок</div>
-            <p class="metric">{{ stats.order_count|number_format(0, ',', ' ') }}</p>
-        </section>
-        <section class="card">
-            <div class="muted">Активные заявки</div>
-            <p class="metric">{{ stats.active_order_count|number_format(0, ',', ' ') }}</p>
-        </section>
-    </div>
-
-    <section class="card">
-        <h2>Быстрые действия</h2>
-        <p><a href="{{ path('app_customer_new') }}">Добавить сотрудника</a></p>
-        <p><a href="{{ path('app_customer_index') }}">Открыть справочник клиентов</a></p>
-        <p><a href="{{ path('app_order_index') }}">Просмотреть заявки</a></p>
-    </section>
+    <p class="eyebrow">Аналитика из MySQL через Doctrine</p><h1>Панель управления</h1>
+    <section class="card"><form method="get" class="filter-form" action="{{ path('app_dashboard') }}"><div class="field"><label for="period">Период отчёта</label><select id="period" name="period">{% for value,label in periods %}<option value="{{ value }}"{% if period==value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></div><div class="actions"><button type="submit">Применить</button></div></form></section>
+    <div class="cards"><section class="card"><div class="muted">Клиенты</div><p class="metric">{{ stats.customer_count|number_format(0,',',' ') }}</p><small>{{ stats.active_customer_count }} активных</small></section><section class="card"><div class="muted">Заявки за период</div><p class="metric">{{ stats.order_count }}</p></section><section class="card"><div class="muted">Выручка</div><p class="metric">{{ (stats.revenue_cents/100)|number_format(2,',',' ') }} ₽</p></section><section class="card"><div class="muted">Средняя сумма заявки</div><p class="metric">{{ (stats.average_order_cents/100)|number_format(2,',',' ') }} ₽</p></section></div>
+    <div class="two-columns"><section class="card"><h2>Пять крупнейших клиентов</h2><table><thead><tr><th>Клиент</th><th>Выручка</th></tr></thead><tbody>{% for customer in stats.top_customers %}<tr><td>{{ customer.name }}</td><td>{{ (customer.revenueCents/100)|number_format(2,',',' ') }} ₽</td></tr>{% else %}<tr><td colspan="2">Нет данных</td></tr>{% endfor %}</tbody></table></section><section class="card"><h2>Пять наиболее продаваемых товаров</h2><table><thead><tr><th>Товар</th><th>Артикул</th><th>Количество</th></tr></thead><tbody>{% for product in stats.top_products %}<tr><td>{{ product.name }}</td><td>{{ product.sku|upper }}</td><td>{{ product.quantitySold }}</td></tr>{% else %}<tr><td colspan="3">Нет данных</td></tr>{% endfor %}</tbody></table></section></div>
 {% endblock %}
