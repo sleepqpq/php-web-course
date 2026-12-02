@@ -1,3 +1,6 @@
+parameters:
+    business.max_discount: 30
+
 services:
     _defaults:
         autowire: true
@@ -6,5 +9,17 @@ services:
     App\:
         resource: '../src/'
         exclude:
-            - '../src/Kernel.php'
+            - '../src/DependencyInjection/'
+            - '../src/Entity/'
+            - '../src/Enum/'
             - '../src/Model/'
+            - '../src/Kernel.php'
+
+    App\Service\PricingService:
+        public: true
+        arguments:
+            $policies:
+                - '@App\Service\RegularDiscountPolicy'
+                - '@App\Service\VolumeDiscountPolicy'
+                - '@App\Service\VipCustomerDiscountPolicy'
+            $maxDiscountPercent: '%business.max_discount%'
