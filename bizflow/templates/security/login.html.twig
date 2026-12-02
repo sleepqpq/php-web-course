@@ -1,0 +1,14 @@
+{% extends 'base.html.twig' %}
+{% block title %}Вход — BizFlow{% endblock %}
+{% block body %}
+    <section class="card auth-card"><p class="eyebrow">Аутентификация</p><h1>Вход в BizFlow</h1>
+        {% if error %}<div class="form-errors" role="alert">{{ error.messageKey|trans(error.messageData, 'security') }}</div>{% endif %}
+        <form method="post" action="{{ path('app_login') }}" class="form-grid">
+            <div class="field"><label for="email">Email</label><input id="email" type="email" name="email" value="{{ last_username }}" autocomplete="username" required autofocus></div>
+            <div class="field"><label for="password">Пароль</label><input id="password" type="password" name="password" autocomplete="current-password" required></div>
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+            <button type="submit">Войти</button>
+        </form>
+        <p>Нет учётной записи? <a href="{{ path('app_register') }}">Зарегистрироваться</a></p>
+    </section>
+{% endblock %}

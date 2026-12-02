@@ -1,4 +1,4 @@
-# BizFlow — Symfony 7.4 (лабораторные работы № 3–5)
+# BizFlow — Symfony 7.4 (лабораторные работы № 3–6)
 
 Это отдельное Symfony-приложение в составе учебного репозитория `php-web-course`. Оно продолжает предметную область предыдущих лабораторных: `customers` — сотрудники-заявители, `orders` — заявки в техподдержку, позиции заявки — работы или услуги.
 
@@ -22,7 +22,7 @@
 
 ```bash
 cd bizflow
-cp .env.example .env.local.local
+cp .env.example .env.local
 ```
 
 Команду `cp` выполняйте только при отсутствии собственного `bizflow/.env.local`: не перезаписывайте уже настроенный локальный файл. При запуске `bash scripts/verify-lab03.sh` демонстрационный placeholder `APP_SECRET` автоматически заменяется случайным значением. Файл `.env.local` исключён из Git; если ранее был создан локальный `.env`, не удаляйте его — задайте приоритетные подключения и пароли в `.env.local`.
@@ -142,6 +142,15 @@ bash scripts/verify-lab04.sh
 ### Проверка ЛР-05
 
 Из корня репозитория: `bash scripts/verify-lab05.sh`. Для тестов создаётся отдельная база `bizflow_test`; инструкция выдачи прав MySQL находится в `docs/ai/lab-05-07-integration.md`.
+
+
+## Лабораторная работа № 6 — аутентификация и авторизация
+
+Symfony Security использует Doctrine `User`, user provider по email, password hasher `auto`, роли и иерархию `ROLE_ADMIN > ROLE_MANAGER > ROLE_SALES > ROLE_USER`. Доступ к URL ограничен `security.yaml`; операции над `SalesOrder` дополнительно проверяются `SalesOrderVoter`. Регистрация создаёт только `ROLE_USER`, администратор управляет активностью и удалением пользователей. `/profile` показывает текущий профиль.
+
+Маршруты: `/register`, `/login`, `POST /logout`, `/profile`, `/admin/users`. Для создания/редактирования заказа используется авторизованный сотрудник; связи автора сохраняются в `sales_orders.created_by_id` с `ON DELETE SET NULL`, чтобы история заказа оставалась после удаления пользователя.
+
+Перед запуском `app:demo:seed` задайте `BIZFLOW_DEMO_PASSWORD` в локальном `bizflow/.env.local` (не менее 10 символов). Seed отключён в production. Документ угроз: `docs/security/threat-model.md`.
 
 ## Изоляция Doctrine-схемы (ЛР-05)
 

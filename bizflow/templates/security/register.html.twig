@@ -1,0 +1,3 @@
+{% extends 'base.html.twig' %}
+{% block title %}Регистрация — BizFlow{% endblock %}
+{% block body %}<section class="card auth-card"><p class="eyebrow">Новый аккаунт</p><h1>Регистрация</h1><p class="muted">Новый пользователь получает только роль ROLE_USER. Повышение привилегий доступно администратору.</p>{{ form_start(form, {'attr': {'class': 'form-grid'}}) }}{{ form_errors(form) }}{{ form_row(form.fullName) }}{{ form_row(form.email) }}{{ form_row(form.plainPassword.first) }}{{ form_row(form.plainPassword.second) }}{{ form_row(form.submit) }}{{ form_end(form) }}<p><a href="{{ path('app_login') }}">Уже зарегистрированы? Войти</a></p></section>{% endblock %}

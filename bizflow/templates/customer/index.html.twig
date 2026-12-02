@@ -9,7 +9,7 @@
             <h1>Клиенты и сотрудники</h1>
             <p class="muted">В демонстрационном интерфейсе можно искать, сортировать, добавлять и редактировать записи.</p>
         </div>
-        <a class="button" href="{{ path('app_customer_new') }}">Добавить сотрудника</a>
+        {% if is_granted('ROLE_MANAGER') %}<a class="button" href="{{ path('app_customer_new') }}">Добавить сотрудника</a>{% endif %}
     </section>
 
     <section class="card">
@@ -55,7 +55,7 @@
                         <td>{{ customer.email|lower }}</td>
                         <td>{{ customer.phone|default('Не указан') }}</td>
                         <td>{{ customer.company|default('Не указана') }}</td>
-                        <td><a href="{{ path('app_customer_edit', {id: customer.id}) }}">Изменить</a></td>
+                        <td>{% if is_granted('ROLE_MANAGER') %}<a href="{{ path('app_customer_edit', {id: customer.id}) }}">Изменить</a>{% else %}<span class="muted">—</span>{% endif %}</td>
                     </tr>
                 {% else %}
                     <tr><td colspan="6">По заданным условиям сотрудники не найдены.</td></tr>

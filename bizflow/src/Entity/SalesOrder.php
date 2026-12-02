@@ -11,11 +11,7 @@ use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: SalesOrderRepository::class)]
-#[ORM\Table(name: 'sales_orders')]
-#[ORM\UniqueConstraint(name: 'uniq_sales_orders_number', columns: ['order_number'])]
-#[ORM\Index(name: 'idx_sales_orders_customer', columns: ['customer_id'])]
-#[ORM\Index(name: 'idx_sales_orders_status', columns: ['status'])]
-#[ORM\Index(name: 'idx_sales_orders_created_at', columns: ['created_at'])]
+#[ORM\Table(name: 'sales_orders', uniqueConstraints: [new ORM\UniqueConstraint(name: 'uniq_sales_orders_number', columns: ['order_number'])], indexes: [new ORM\Index(name: 'idx_sales_orders_customer', columns: ['customer_id']), new ORM\Index(name: 'idx_sales_orders_status', columns: ['status']), new ORM\Index(name: 'idx_sales_orders_created_at', columns: ['created_at']), new ORM\Index(name: 'idx_sales_orders_created_by', columns: ['created_by_id'])])]
 class SalesOrder
 {
     /** @var Collection<int, OrderItem> */
@@ -35,19 +31,24 @@ class SalesOrder
     #[ORM\Column(length: 20)]
     private string $status = 'new';
 
+    #[ORM\ManyToOne(targetEntity: User::class)]
+    #[ORM\JoinColumn(name: 'created_by_id', nullable: true, onDelete: 'SET NULL', foreignKeyName: 'FK_SALES_ORDERS_CREATED_BY')]
+    private ?User $createdBy = null;
+
     #[ORM\Column(name: 'created_at', type: Types::DATETIME_IMMUTABLE)]
     private \DateTimeImmutable $createdAt;
 
     #[ORM\Column(name: 'updated_at', type: Types::DATETIME_IMMUTABLE)]
     private \DateTimeImmutable $updatedAt;
 
-    public function __construct(Customer $customer, string $orderNumber, string $status = 'new')
+    public function __construct(Customer $customer, string $orderNumber, string $status = 'new', ?User $createdBy = null)
     {
         $this->items = new ArrayCollection();
         $this->customer = $customer;
         $customer->addSalesOrder($this);
         $this->orderNumber = $orderNumber;
         $this->setStatus($status);
+        $this->createdBy = $createdBy;
         $this->createdAt = new \DateTimeImmutable();
         $this->updatedAt = $this->createdAt;
     }
@@ -60,10 +61,9 @@ class SalesOrder
     public function setStatus(string $status): self
     {
         if (!in_array($status, ['new', 'confirmed', 'paid', 'shipped', 'completed', 'cancelled'], true)) { throw new \InvalidArgumentException('Неизвестный статус заявки.'); }
-        $this->status = $status;
-        $this->updatedAt = new \DateTimeImmutable();
-        return $this;
+        $this->status = $status; $this->updatedAt = new \DateTimeImmutable(); return $this;
     }
+    public function getCreatedBy(): ?User { return $this->createdBy; }
     public function getCreatedAt(): \DateTimeImmutable { return $this->createdAt; }
     public function setCreatedAt(\DateTimeImmutable $value): self { $this->createdAt = $value; return $this; }
     public function getUpdatedAt(): \DateTimeImmutable { return $this->updatedAt; }

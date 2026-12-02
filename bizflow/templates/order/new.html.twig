@@ -1,0 +1,24 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Создание заявки — BizFlow{% endblock %}
+
+{% block body %}
+    <section class="page-heading">
+        <div>
+            <p class="eyebrow">Техническая поддержка</p>
+            <h1>Создание заявки</h1>
+            <p class="muted">Выберите сотрудника-заявителя, работу или товар и количество.</p>
+        </div>
+        <a class="button button--secondary" href="{{ path('app_order_index') }}">К списку заявок</a>
+    </section>
+
+    <section class="card">
+        {{ form_start(form, {attr: {class: 'form-grid'}}) }}
+            {{ form_row(form.customer) }}
+            {{ form_row(form.product) }}
+            {{ form_row(form.quantity) }}
+            <div class="actions">{{ form_widget(form.submit) }}</div>
+            {{ form_errors(form) }}
+        {{ form_end(form) }}
+    </section>
+{% endblock %}

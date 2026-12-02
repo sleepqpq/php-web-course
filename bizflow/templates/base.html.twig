@@ -14,6 +14,19 @@
     <div class="container site-header__inner">
         <a class="brand" href="{{ path('app_home') }}">BizFlow</a>
         {% include 'partials/_navigation.html.twig' %}
+        <div class="account-navigation">
+            {% if app.user %}
+                <a href="{{ path('app_profile') }}">Профиль</a>
+                {% if is_granted('ROLE_ADMIN') %}<a href="{{ path('app_admin_users') }}">Пользователи</a>{% endif %}
+                <form method="post" action="{{ path('app_logout') }}">
+                    <input type="hidden" name="_csrf_token" value="{{ csrf_token('logout') }}">
+                    <button type="submit" class="button button--secondary">Выйти</button>
+                </form>
+            {% else %}
+                <a href="{{ path('app_login') }}">Войти</a>
+                <a href="{{ path('app_register') }}">Регистрация</a>
+            {% endif %}
+        </div>
     </div>
 </header>
 
@@ -23,7 +36,7 @@
 </main>
 
 <footer class="container site-footer">
-    Учебное приложение BizFlow. Лабораторные работы № 3–5: PHP, Symfony, HTML, CSS, Twig, Doctrine ORM.
+    Учебное приложение BizFlow. Лабораторные работы № 3–7: PHP, Symfony, HTML, CSS, Twig, Doctrine ORM.
 </footer>
 </body>
 </html>

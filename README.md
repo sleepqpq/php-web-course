@@ -10,6 +10,7 @@
 - **ЛР-04:** HTML/CSS-песочница, оформление `/quote` в plain PHP, общий Twig layout, Symfony Forms, Validator, CSRF, управление демо-сотрудниками, поиск/сортировка и negative tests.
 
 - **ЛР-05:** Doctrine ORM, четыре связанные сущности, миграции, воспроизводимые demo-данные, DQL/QueryBuilder, аналитический dashboard и пагинация.
+- **ЛР-06:** Security, регистрация и вход, хеширование паролей, роли и иерархия, `SalesOrderVoter`, профиль, CSRF и threat model.
 Модель из задания `Customer -> Order -> OrderItem` адаптирована к теме проекта, сохраняя требуемые имена таблиц: `customers` — сотрудники-заявители; `orders` — заявки в техподдержку; `order_items` — работы или позиции, относящиеся к заявке. Это учебное соответствие; в дальнейшем модель можно нормализовать и расширять под реальные требования компании.
 
 ## Требования
@@ -316,10 +317,17 @@ bash scripts/verify-lab04.sh
 
 В Symfony добавлена самостоятельная ORM-модель `Customer`, `Product`, `SalesOrder`, `OrderItem`. Её таблицы имеют префиксы `app_` и `sales_`, поэтому существующая MySQL-схема plain PHP из ЛР-02 не изменяется. Seed-команда `php bin/console app:demo:seed` создаёт 20 сотрудников, 30 товаров, 50 заявок и 100 позиций; репозитории используют QueryBuilder и DQL, dashboard рассчитывается из БД, список заявок имеет пагинацию. Подробности: `docs/ai/lab-05.md`.
 
+
+## Лабораторная работа № 6 — безопасность и роли
+
+Добавлены User entity, password hashing, регистрация, login/logout, role hierarchy, access_control, `SalesOrderVoter`, профиль и управление пользователями. Сессия запоминает период dashboard и фильтр заявок. Все изменяющие POST-действия используют CSRF. Threat model находится в `docs/security/threat-model.md`. Demo accounts создаются командой `php bin/console app:demo:seed`; пароль задаётся через `BIZFLOW_DEMO_PASSWORD` в локальном `bizflow/.env.local` и не фиксируется в Git.
+
 ## Проверки
 
 Из корня репозитория запустите `bash scripts/verify-lab04.sh` для проверок соответствующей лабораторной.
 
 Из корня репозитория запустите `bash scripts/verify-lab05.sh` для проверок соответствующей лабораторной.
+
+Из корня репозитория запустите `bash scripts/verify-lab06.sh` для проверок соответствующей лабораторной.
 
 Пошаговая интеграция, MySQL grants для отдельной тестовой базы и безопасный порядок применения миграций описаны в `docs/ai/lab-05-07-integration.md`. Не выполняйте `docker compose down -v` и не удаляйте старые таблицы.

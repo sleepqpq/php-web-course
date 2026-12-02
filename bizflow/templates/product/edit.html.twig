@@ -1,0 +1,26 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Редактирование товара — BizFlow{% endblock %}
+
+{% block body %}
+    <section class="page-heading">
+        <div>
+            <p class="eyebrow">Каталог работ и товаров</p>
+            <h1>Редактирование товара: {{ product.name }}</h1>
+            <p class="muted">Денежные значения задаются целым количеством копеек.</p>
+        </div>
+        <a class="button button--secondary" href="{{ path('app_product_index') }}">К каталогу</a>
+    </section>
+
+    <section class="card">
+        {{ form_start(form, {attr: {class: 'form-grid'}}) }}
+            {{ form_row(form.name) }}
+            {{ form_row(form.sku) }}
+            {{ form_row(form.costCents) }}
+            {{ form_row(form.priceCents) }}
+            {{ form_row(form.active) }}
+            <div class="actions">{{ form_widget(form.submit) }}</div>
+            {{ form_errors(form) }}
+        {{ form_end(form) }}
+    </section>
+{% endblock %}

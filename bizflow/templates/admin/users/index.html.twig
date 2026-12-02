@@ -1,0 +1,11 @@
+{% extends 'base.html.twig' %}
+{% block title %}Пользователи — BizFlow{% endblock %}
+{% block body %}
+    <p class="eyebrow">Администрирование</p><h1>Пользователи системы</h1><p class="muted">Управление активностью и удалением учётных записей. Каждая изменяющая операция защищена CSRF-токеном.</p>
+    <section class="card"><div class="table-scroll"><table><thead><tr><th>Имя</th><th>Email</th><th>Роли</th><th>Состояние</th><th>Действия</th></tr></thead><tbody>
+        {% for user in users %}<tr><td>{{ user.fullName }}</td><td>{{ user.email }}</td><td>{{ user.roles|join(', ') }}</td><td>{{ user.active ? 'Активен' : 'Отключён' }}</td><td class="actions-inline">
+            {% if app.user.id != user.id %}<form method="post" action="{{ path('app_admin_user_toggle', {id: user.id}) }}"><input type="hidden" name="_token" value="{{ csrf_token('toggle_user_' ~ user.id) }}"><button type="submit" class="button button--secondary">{{ user.active ? 'Отключить' : 'Включить' }}</button></form>
+            <form method="post" action="{{ path('app_admin_user_delete', {id: user.id}) }}" onsubmit="return confirm('Удалить пользователя?');"><input type="hidden" name="_token" value="{{ csrf_token('delete_user_' ~ user.id) }}"><button type="submit" class="button button--danger">Удалить</button></form>{% else %}<span class="muted">Текущая учётная запись</span>{% endif %}
+        </td></tr>{% else %}<tr><td colspan="5">Пользователей пока нет.</td></tr>{% endfor %}
+    </tbody></table></div></section>
+{% endblock %}
