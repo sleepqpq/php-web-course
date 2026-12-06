@@ -1,0 +1,29 @@
+fos_rest:
+    routing_loader: false
+
+    # Ограничиваем обработчики только REST API.
+    zone:
+        - { path: '^/api(?!/doc$)' }
+
+    # JSON — основной формат API.
+    format_listener:
+        enabled: true
+        rules:
+            - {
+                path: '^/api(?!/doc$)',
+                priorities: ['json'],
+                fallback_format: 'json',
+                prefer_extension: false
+            }
+
+    # Разбор JSON-тела входящих запросов.
+    body_listener:
+        enabled: true
+        default_format: json
+        throw_exception_on_unsupported_content_type: true
+
+    # Поддерживаем JSON в механизме FOSRest View.
+    view:
+        formats:
+            json: true
+            xml: false

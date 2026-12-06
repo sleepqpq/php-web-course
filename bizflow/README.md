@@ -155,3 +155,83 @@ Symfony Security использует Doctrine `User`, user provider по email,
 ## Изоляция Doctrine-схемы (ЛР-05)
 
 Doctrine DBAL настроен с двумя соединениями к одной MySQL-базе. `default` используется ORM/SchemaTool и имеет `schema_filter` на префиксы `app_` и `sales_`, поэтому legacy-таблицы `customers`, `orders`, `order_items` из `plain-php` не попадают в ORM schema diff. `migrations` не имеет фильтра и используется Doctrine Migrations со стандартной таблицей `doctrine_migration_versions`; таким образом metadata migrations остаётся видимой командам миграции. Миграции создают только Symfony-таблицы и не изменяют legacy-схему.
+
+
+## Лабораторные 08–10: REST API, Media и AJAX
+
+### REST API
+
+Реализованы endpoints:
+
+```text
+GET    /api/customers
+GET    /api/customers/{id}
+POST   /api/customers
+PATCH  /api/customers/{id}
+GET    /api/orders
+GET    /api/orders/{id}
+POST   /api/orders
+PATCH  /api/orders/{id}/status
+GET    /api/products
+GET    /api/products/{id}
+```
+
+Списки возвращают `{ "data": [], "meta": { "page": 1, "limit": 20, "total": 0 } }`. Разрешённый `limit` — 1–100. Для запросов изменения используется CSRF header `X-CSRF-Token`; для создания клиента ID токена `ajax_customer_create`. API использует DTO и Validator, не десериализует JSON напрямую в Doctrine Entity. Сериализация ограничена группами `customer:read`, `order:read`, `product:read`.
+
+Swagger UI: `/api/doc`; OpenAPI JSON: `/api/doc.json`.
+
+### Медиафайлы
+
+`Media` хранит метаданные; оригинал и thumbnail лежат вне `public/` в `var/storage/media`, через сервис Flysystem `media.storage`. Разрешены JPEG/PNG/WebP, до 5 000 000 байт и 6000×6000 пикселей. Имя на диске создаётся случайно; исходное имя хранится только как metadata. Для создания пропорционального thumbnail до 400×400 необходимо PHP GD с поддержкой WebP.
+
+Routes:
+
+```text
+POST   /products/{id}/media
+GET    /media/{id}
+GET    /media/{id}/thumbnail
+DELETE /media/{id}
+```
+
+Загрузка доступна менеджеру. Удаление проверяет права пользователя через `MediaVoter` и CSRF `media_delete_{id}`. Для тестов настроен Flysystem memory adapter.
+
+### AJAX
+
+Страница `/sandbox/ajax` загружает список через GET `/api/customers` и создаёт сотрудника через POST `/api/customers`. Сессионная cookie передаётся через `credentials: 'same-origin'`, CSRF-токен — в `X-CSRF-Token`. Для вывода значений применяется `textContent`.
+
+### Установка новых зависимостей
+
+В каталоге `bizflow/` выполните:
+
+```bash
+composer update friendsofsymfony/rest-bundle nelmio/api-doc-bundle league/flysystem-bundle league/flysystem-memory --with-all-dependencies
+composer validate --no-check-publish
+```
+
+Проверить наличие расширений PHP:
+
+```bash
+php -m | grep -Ei 'gd|fileinfo|pdo_mysql'
+php -r 'var_export(function_exists("imagewebp"));'
+```
+
+Добавлена новая аддитивная миграция `Version20261202180000`, создающая только `app_media`. Перед применением к основной БД сделайте резервную копию:
+
+```bash
+php bin/console doctrine:migrations:status
+php bin/console doctrine:migrations:migrate --no-interaction
+```
+
+После установки зависимостей выполнить:
+
+```bash
+php bin/console lint:yaml config
+php bin/console lint:twig templates
+php bin/console debug:router
+php bin/console debug:config fos_rest
+php bin/console debug:config nelmio_api_doc
+php bin/console debug:container media.storage
+php bin/phpunit
+```
+
+Не выполнять `doctrine:schema:drop`, `DROP DATABASE` или `docker compose down -v` ради установки этих лабораторных. Полный список ручных проверок — `../docs/deployment/lab08-10-checklist.md`.

@@ -15,6 +15,40 @@ final class ProductRepository extends ServiceEntityRepository
     public function countAll(): int { return (int) $this->createQueryBuilder('p')->select('COUNT(p.id)')->getQuery()->getSingleScalarResult(); }
     /** @return list<Product> */
     public function findActiveProducts(): array { return $this->createQueryBuilder('product')->andWhere('product.active = true')->orderBy('product.name')->getQuery()->getResult(); }
+    /** @return array{items:list<Product>,total:int} */
+    public function findApiPage(string $search, ?bool $active, string $sort, string $direction, int $page, int $limit): array
+    {
+        $sortFields = [
+            'name' => 'product.name',
+            'sku' => 'product.sku',
+            'priceCents' => 'product.priceCents',
+            'createdAt' => 'product.createdAt',
+        ];
+        $sortField = $sortFields[$sort] ?? $sortFields['name'];
+        $direction = strtoupper($direction) === 'DESC' ? 'DESC' : 'ASC';
+
+        $query = $this->createQueryBuilder('product');
+        $count = $this->createQueryBuilder('countProduct')->select('COUNT(countProduct.id)');
+        foreach ([[$query, 'product'], [$count, 'countProduct']] as [$builder, $alias]) {
+            if ($search !== '') {
+                $builder->andWhere(sprintf('(%1$s.name LIKE :search OR %1$s.sku LIKE :search)', $alias))
+                    ->setParameter('search', '%' . $search . '%');
+            }
+            if ($active !== null) {
+                $builder->andWhere($alias . '.active = :active')->setParameter('active', $active);
+            }
+        }
+
+        $total = (int) $count->getQuery()->getSingleScalarResult();
+        $items = $query->orderBy($sortField, $direction)
+            ->addOrderBy('product.id', 'ASC')
+            ->setFirstResult(($page - 1) * $limit)
+            ->setMaxResults($limit)
+            ->getQuery()->getResult();
+
+        return ['items' => $items, 'total' => $total];
+    }
+
     /** @return list<array{id:string,name:string,sku:string,quantitySold:string}> */
     public function findTopSellingProducts(int $limit = 5, ?\DateTimeImmutable $from = null): array
     {

@@ -1,0 +1,66 @@
+PHP Web Course — integration patch for labs 08–10
+
+Only changed/new files from the existing lab-07 project are included.
+
+Files:
+- INTEGRATION-LAB08-10.md
+- README.md
+- bizflow/README.md
+- bizflow/composer.json
+- bizflow/config/bundles.php
+- bizflow/config/packages/flysystem.yaml
+- bizflow/config/packages/fos_rest.yaml
+- bizflow/config/packages/framework.yaml
+- bizflow/config/packages/nelmio_api_doc.yaml
+- bizflow/config/packages/security.yaml
+- bizflow/config/packages/test/flysystem.yaml
+- bizflow/config/routes.yaml
+- bizflow/config/routes/nelmio_api_doc.yaml
+- bizflow/config/services.yaml
+- bizflow/migrations/Version20261202180000.php
+- bizflow/public/css/frontend-basics.css
+- bizflow/public/js/frontend-basics.js
+- bizflow/src/Controller/Api/AbstractApiController.php
+- bizflow/src/Controller/Api/CustomersApiController.php
+- bizflow/src/Controller/Api/OrdersApiController.php
+- bizflow/src/Controller/Api/ProductsApiController.php
+- bizflow/src/Controller/FrontendSandboxController.php
+- bizflow/src/Controller/MediaController.php
+- bizflow/src/Controller/ProductController.php
+- bizflow/src/DTO/Api/ApiError.php
+- bizflow/src/DTO/Api/CreateCustomerRequest.php
+- bizflow/src/DTO/Api/CreateOrderRequest.php
+- bizflow/src/DTO/Api/CustomerListResponse.php
+- bizflow/src/DTO/Api/OrderListResponse.php
+- bizflow/src/DTO/Api/PaginationMeta.php
+- bizflow/src/DTO/Api/PatchCustomerRequest.php
+- bizflow/src/DTO/Api/PatchOrderStatusRequest.php
+- bizflow/src/DTO/Api/ProductListResponse.php
+- bizflow/src/Entity/Customer.php
+- bizflow/src/Entity/Media.php
+- bizflow/src/Entity/OrderItem.php
+- bizflow/src/Entity/Product.php
+- bizflow/src/Entity/SalesOrder.php
+- bizflow/src/EventSubscriber/ApiExceptionSubscriber.php
+- bizflow/src/Form/MediaType.php
+- bizflow/src/Repository/CustomerRepository.php
+- bizflow/src/Repository/MediaRepository.php
+- bizflow/src/Repository/ProductRepository.php
+- bizflow/src/Repository/SalesOrderRepository.php
+- bizflow/src/Security/MediaVoter.php
+- bizflow/src/Service/MediaStorage.php
+- bizflow/templates/base.html.twig
+- bizflow/templates/product/index.html.twig
+- bizflow/templates/sandbox/ajax.html.twig
+- bizflow/tests/Controller/ApiAuthorizationTest.php
+- bizflow/tests/Controller/ApiEndpointsTest.php
+- bizflow/tests/Controller/MediaUploadTest.php
+- docs/ai/lab-08.md
+- docs/ai/lab-09.md
+- docs/ai/lab-10.md
+- docs/deployment/lab08-10-checklist.md
+- docs/security/media-upload.md
+- sandbox/js-basics/app.js
+- sandbox/js-basics/index.html
+- sandbox/js-basics/products.json
+- scripts/verify-lab08-10.sh

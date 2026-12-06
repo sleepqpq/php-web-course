@@ -22,6 +22,40 @@ final class CustomerRepository extends ServiceEntityRepository
         if ($search !== '') { $query->andWhere('(customer.name LIKE :search OR customer.email LIKE :search OR customer.phone LIKE :search OR customer.company LIKE :search)')->setParameter('search', '%' . $search . '%'); }
         return $query->orderBy($sortField, 'ASC')->getQuery()->getResult();
     }
+    /** @return array{items:list<Customer>,total:int} */
+    public function findApiPage(string $search, ?bool $active, string $sort, string $direction, int $page, int $limit): array
+    {
+        $sortFields = [
+            'name' => 'customer.name',
+            'email' => 'customer.email',
+            'createdAt' => 'customer.createdAt',
+        ];
+        $sortField = $sortFields[$sort] ?? $sortFields['name'];
+        $direction = strtoupper($direction) === 'DESC' ? 'DESC' : 'ASC';
+
+        $query = $this->createQueryBuilder('customer');
+        $count = $this->createQueryBuilder('countCustomer')->select('COUNT(countCustomer.id)');
+
+        foreach ([[$query, 'customer'], [$count, 'countCustomer']] as [$builder, $alias]) {
+            if ($search !== '') {
+                $builder->andWhere(sprintf('(%1$s.name LIKE :search OR %1$s.email LIKE :search OR %1$s.phone LIKE :search OR %1$s.company LIKE :search)', $alias))
+                    ->setParameter('search', '%' . $search . '%');
+            }
+            if ($active !== null) {
+                $builder->andWhere($alias . '.active = :active')->setParameter('active', $active);
+            }
+        }
+
+        $total = (int) $count->getQuery()->getSingleScalarResult();
+        $items = $query->orderBy($sortField, $direction)
+            ->addOrderBy('customer.id', 'ASC')
+            ->setFirstResult(($page - 1) * $limit)
+            ->setMaxResults($limit)
+            ->getQuery()->getResult();
+
+        return ['items' => $items, 'total' => $total];
+    }
+
     /** DQL-отчёт по выручке клиентов. @return list<array{id:string,name:string,email:string,revenueCents:string}> */
     public function findTopByRevenue(int $limit = 5, ?\DateTimeImmutable $from = null): array
     {

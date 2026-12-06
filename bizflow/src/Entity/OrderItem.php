@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Entity;
 
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Serializer\Attribute\Groups;
 use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity]
@@ -41,6 +42,7 @@ class OrderItem
         $this->quantity = $quantity;
         $this->unitPriceCents = $unitPriceCents;
     }
+    #[Groups(['order:read'])]
     public function getId(): ?int { return $this->id; }
     public function getSalesOrder(): SalesOrder { return $this->salesOrder; }
     public function setSalesOrder(SalesOrder $order): self
@@ -54,6 +56,7 @@ class OrderItem
         }
         return $this;
     }
+    #[Groups(['order:read'])]
     public function getProduct(): Product { return $this->product; }
     public function setProduct(Product $product): self
     {
@@ -64,7 +67,10 @@ class OrderItem
         }
         return $this;
     }
+    #[Groups(['order:read'])]
     public function getQuantity(): int { return $this->quantity; }
+    #[Groups(['order:read'])]
     public function getUnitPriceCents(): int { return $this->unitPriceCents; }
+    #[Groups(['order:read'])]
     public function getLineTotalCents(): int { return $this->quantity * $this->unitPriceCents; }
 }

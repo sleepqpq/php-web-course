@@ -14,7 +14,9 @@ use Symfony\Component\Security\Core\User\UserInterface;
 use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: UserRepository::class)]
-#[ORM\Table(name: 'app_users', uniqueConstraints: [new ORM\UniqueConstraint(name: 'uniq_app_users_email', columns: ['email'])], indexes: [new ORM\Index(name: 'idx_app_users_active', columns: ['active'])])]
+#[ORM\Table(name: 'app_users')]
+#[ORM\UniqueConstraint(name: 'uniq_app_users_email', columns: ['email'])]
+#[ORM\Index(name: 'idx_app_users_active', columns: ['active'])]
 #[UniqueEntity(fields: ['email'], message: 'Пользователь с таким email уже зарегистрирован.')]
 class User implements UserInterface, PasswordAuthenticatedUserInterface, EquatableInterface
 {

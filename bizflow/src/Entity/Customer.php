@@ -9,9 +9,11 @@ use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Serializer\Attribute\Groups;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\Validator\Constraints as Assert;
 
+#[\OpenApi\Attributes\Schema(schema: 'Customer', type: 'object', properties: [new \OpenApi\Attributes\Property(property: 'id', type: 'integer'), new \OpenApi\Attributes\Property(property: 'name', type: 'string'), new \OpenApi\Attributes\Property(property: 'email', type: 'string', format: 'email'), new \OpenApi\Attributes\Property(property: 'phone', type: 'string', nullable: true), new \OpenApi\Attributes\Property(property: 'company', type: 'string', nullable: true), new \OpenApi\Attributes\Property(property: 'active', type: 'boolean')])]
 #[ORM\Entity(repositoryClass: CustomerRepository::class)]
 #[ORM\Table(name: 'app_customers')]
 #[ORM\UniqueConstraint(name: 'uniq_app_customers_email', columns: ['email'])]
@@ -64,21 +66,28 @@ class Customer
         $this->createdAt = new \DateTimeImmutable();
     }
 
+    #[Groups(['customer:read', 'order:read'])]
     public function getId(): ?int { return $this->id; }
+    #[Groups(['customer:read', 'order:read'])]
     public function getName(): string { return $this->name; }
     public function setName(string $name): self { $this->name = trim($name); return $this; }
+    #[Groups(['customer:read', 'order:read'])]
     public function getEmail(): string { return $this->email; }
     public function setEmail(string $email): self { $this->email = strtolower(trim($email)); return $this; }
+    #[Groups(['customer:read'])]
     public function getPhone(): ?string { return $this->phone; }
     public function setPhone(?string $phone): self { $this->phone = $phone !== null ? trim($phone) : null; return $this; }
+    #[Groups(['customer:read'])]
     public function getCompany(): ?string { return $this->company; }
     public function setCompany(?string $company): self { $this->company = $company !== null ? trim($company) : null; return $this; }
     public function getComment(): ?string { return $this->comment; }
     public function setComment(?string $comment): self { $this->comment = $comment !== null ? trim($comment) : null; return $this; }
+    #[Groups(['customer:read'])]
     public function isActive(): bool { return $this->active; }
     public function setActive(bool $active): self { $this->active = $active; return $this; }
     public function isVip(): bool { return $this->vip; }
     public function setVip(bool $vip): self { $this->vip = $vip; return $this; }
+    #[Groups(['customer:read'])]
     public function getCreatedAt(): \DateTimeImmutable { return $this->createdAt; }
     public function setCreatedAt(\DateTimeImmutable $createdAt): self { $this->createdAt = $createdAt; return $this; }
 

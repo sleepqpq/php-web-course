@@ -10,5 +10,7 @@ framework:
     csrf_protection: true
     validation:
         enable_attributes: true
+    serializer:
+        enabled: true
     php_errors:
         log: true

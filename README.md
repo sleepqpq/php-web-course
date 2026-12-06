@@ -331,3 +331,21 @@ bash scripts/verify-lab04.sh
 Из корня репозитория запустите `bash scripts/verify-lab06.sh` для проверок соответствующей лабораторной.
 
 Пошаговая интеграция, MySQL grants для отдельной тестовой базы и безопасный порядок применения миграций описаны в `docs/ai/lab-05-07-integration.md`. Не выполняйте `docker compose down -v` и не удаляйте старые таблицы.
+
+
+## Продолжение Symfony-приложения: ЛР-07–ЛР-10
+
+- **ЛР-07:** Dependency Injection, сервисы расчёта скидок, политики скидок и переходы статусов заявки. Фактический результат и тесты описаны в `docs/ai/lab-07.md`.
+- **ЛР-08:** REST API для сотрудников, заявок и товаров/услуг: `/api/customers`, `/api/orders`, `/api/products`; DTO, Validator, serialization groups, единый JSON error format, FOSRestBundle и OpenAPI/Swagger UI (`/api/doc`).
+- **ЛР-09:** JavaScript-песочница `sandbox/js-basics/`; безопасная загрузка изображений товара через `UploadedFile` и Flysystem, сущность `Media`, SHA-256, thumbnail и авторизация.
+- **ЛР-10:** защищённая AJAX-страница `/sandbox/ajax`, получение списка и создание сотрудника через `fetch()` и существующий API, сессионная авторизация и CSRF.
+
+ЛР-08–ЛР-10 подготовлены как интеграция в уже существующий BizFlow. После добавления файлов из интеграционного ZIP обновите Composer lock и выполните миграцию `app_media` по инструкции `docs/deployment/lab08-10-checklist.md`. Установка Composer-пакетов, миграция, PHPUnit и браузерные проверки требуют запуска в локальном окружении.
+
+Для новых возможностей требуются `friendsofsymfony/rest-bundle`, `nelmio/api-doc-bundle`, `league/flysystem-bundle`, dev-зависимость `league/flysystem-memory` и PHP extensions `gd`, `fileinfo`. GD должен поддерживать WebP для обработки файлов WebP.
+
+## Единый формат сдачи проекта
+
+Сдаётся один Git-репозиторий `php-web-course/`, а не набор независимых проектов. Целевая структура включает `plain-php/`, `bizflow/`, `framework-comparison/`, `deploy/`, `docs/ai/lab-01.md` … `lab-12.md`, `docs/ai/final-review.md`, `docs/security/`, `docs/deployment/`, `docs/framework-choice.md` и корневой `README.md`. Для каждой лабораторной тег `lab-01` … `lab-12` создаётся только после фактической проверки и фиксации результата. Коммиты и теги для ЛР-08–ЛР-10 не создаются этим ZIP.
+
+Основные официальные источники: [PHP](https://www.php.net/docs.php), [Composer](https://getcomposer.org/doc/), [Symfony 7.4](https://symfony.com/doc/7.4/index.html), [Doctrine ORM](https://www.doctrine-project.org/projects/orm.html), [Twig](https://twig.symfony.com/doc/), [PHPUnit](https://docs.phpunit.de/), [FOSRestBundle](https://fosrestbundle.readthedocs.io/en/3.x/), [NelmioApiDocBundle](https://symfony.com/bundles/NelmioApiDocBundle/current/index.html), [Flysystem Bundle](https://github.com/thephpleague/flysystem-bundle).

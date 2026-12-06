@@ -22,6 +22,7 @@ security:
             security: false
         main:
             lazy: true
+            entry_point: App\Security\ApiAwareEntryPoint
             provider: app_user_provider
             user_checker: App\Security\UserStatusChecker
             form_login:
@@ -40,6 +41,7 @@ security:
                 csrf_token_id: logout
 
     access_control:
+        - { path: '^/api/doc(?:\.json)?$', roles: PUBLIC_ACCESS }
         - { path: '^/admin/users(?:/|$)', roles: ROLE_ADMIN }
         - { path: '^/orders/\d+/delete$', roles: ROLE_ADMIN }
         - { path: '^/orders/\d+/(?:status|discount)$', roles: ROLE_MANAGER }

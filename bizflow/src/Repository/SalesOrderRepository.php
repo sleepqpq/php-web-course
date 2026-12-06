@@ -31,6 +31,45 @@ final class SalesOrderRepository extends ServiceEntityRepository
     {
         return $this->createQueryBuilder('o')->leftJoin('o.customer', 'customer')->addSelect('customer')->leftJoin('o.items', 'item')->addSelect('item')->leftJoin('item.product', 'product')->addSelect('product')->andWhere('o.id = :id')->setParameter('id', $id)->getQuery()->getOneOrNullResult();
     }
+    /** @return array{items:list<SalesOrder>,total:int} */
+    public function findApiPage(string $search, ?string $status, string $sort, string $direction, int $page, int $limit): array
+    {
+        $sortFields = [
+            'createdAt' => 'o.createdAt',
+            'orderNumber' => 'o.orderNumber',
+            'status' => 'o.status',
+        ];
+        $sortField = $sortFields[$sort] ?? $sortFields['createdAt'];
+        $direction = strtoupper($direction) === 'ASC' ? 'ASC' : 'DESC';
+
+        // Do not fetch-join the items collection here: LIMIT/OFFSET must paginate root orders.
+        $query = $this->createQueryBuilder('o')
+            ->leftJoin('o.customer', 'customer')->addSelect('customer');
+        $count = $this->createQueryBuilder('countOrder')
+            ->select('COUNT(DISTINCT countOrder.id)')
+            ->leftJoin('countOrder.customer', 'countCustomer');
+
+        if ($search !== '') {
+            $query->andWhere('(o.orderNumber LIKE :search OR customer.name LIKE :search OR customer.email LIKE :search)')
+                ->setParameter('search', '%' . $search . '%');
+            $count->andWhere('(countOrder.orderNumber LIKE :search OR countCustomer.name LIKE :search OR countCustomer.email LIKE :search)')
+                ->setParameter('search', '%' . $search . '%');
+        }
+        if ($status !== null) {
+            $query->andWhere('o.status = :status')->setParameter('status', $status);
+            $count->andWhere('countOrder.status = :status')->setParameter('status', $status);
+        }
+
+        $total = (int) $count->getQuery()->getSingleScalarResult();
+        $items = $query->orderBy($sortField, $direction)
+            ->addOrderBy('o.id', 'DESC')
+            ->setFirstResult(($page - 1) * $limit)
+            ->setMaxResults($limit)
+            ->getQuery()->getResult();
+
+        return ['items' => $items, 'total' => $total];
+    }
+
     /** @return array{items:list<SalesOrder>,order_totals:array<int,int>,totalItems:int,page:int,perPage:int,totalPages:int} */
     public function findPaginatedByStatus(?string $status, int $page = 1, int $perPage = 10): array
     {
