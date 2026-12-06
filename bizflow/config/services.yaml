@@ -23,3 +23,7 @@ services:
                 - '@App\Service\VolumeDiscountPolicy'
                 - '@App\Service\VipCustomerDiscountPolicy'
             $maxDiscountPercent: '%business.max_discount%'
+
+    App\Service\MediaStorage:
+        arguments:
+            $storage: '@media.storage'

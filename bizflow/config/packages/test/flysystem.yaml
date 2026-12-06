@@ -1,0 +1,4 @@
+flysystem:
+    storages:
+        media.storage:
+            memory: ~

@@ -42,6 +42,9 @@ security:
 
     access_control:
         - { path: '^/api/doc(?:\.json)?$', roles: PUBLIC_ACCESS }
+        - { path: '^/sandbox/ajax$', roles: ROLE_SALES }
+        - { path: '^/products/[1-9][0-9]*/media$', roles: ROLE_MANAGER }
+        - { path: '^/media/[1-9][0-9]*(?:/thumbnail)?$', roles: ROLE_SALES }
         - { path: '^/admin/users(?:/|$)', roles: ROLE_ADMIN }
         - { path: '^/orders/\d+/delete$', roles: ROLE_ADMIN }
         - { path: '^/orders/\d+/(?:status|discount)$', roles: ROLE_MANAGER }

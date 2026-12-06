@@ -1,0 +1,5 @@
+flysystem:
+    storages:
+        media.storage:
+            local:
+                directory: '%kernel.project_dir%/var/storage/media'

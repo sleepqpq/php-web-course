@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Entity\Product;
+use App\Form\MediaType;
 use App\Form\ProductType;
+use App\Repository\MediaRepository;
 use App\Repository\ProductRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -16,9 +18,31 @@ use Symfony\Component\Routing\Attribute\Route;
 final class ProductController extends AbstractController
 {
     #[Route('/products', name: 'app_product_index', methods: ['GET'])]
-    public function index(ProductRepository $productRepository): Response
+    public function index(ProductRepository $productRepository, MediaRepository $mediaRepository): Response
     {
-        return $this->render('product/index.html.twig', ['products' => $productRepository->findBy([], ['name' => 'ASC'])]);
+        $products = $productRepository->findBy([], ['name' => 'ASC']);
+        $productIds = array_values(array_filter(array_map(static fn (Product $product): ?int => $product->getId(), $products)));
+        $mediaByProduct = [];
+        foreach ($mediaRepository->findForProductIds($productIds) as $media) {
+            $mediaByProduct[$media->getProduct()->getId()][] = $media;
+        }
+
+        $mediaForms = [];
+        if ($this->isGranted('ROLE_MANAGER')) {
+            foreach ($products as $product) {
+                $mediaForms[$product->getId()] = $this->createForm(MediaType::class, null, [
+                    'action' => $this->generateUrl('app_media_upload', ['id' => $product->getId()]),
+                    'method' => 'POST',
+                    'csrf_token_id' => 'media_upload_' . $product->getId(),
+                ])->createView();
+            }
+        }
+
+        return $this->render('product/index.html.twig', [
+            'products' => $products,
+            'media_by_product' => $mediaByProduct,
+            'media_forms' => $mediaForms,
+        ]);
     }
 
     #[Route('/products/{id}/edit', name: 'app_product_edit', requirements: ['id' => '[1-9][0-9]*'], methods: ['GET', 'POST'])]

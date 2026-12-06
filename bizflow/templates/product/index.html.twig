@@ -1,3 +1,60 @@
 {% extends 'base.html.twig' %}
+
 {% block title %}Товары и услуги — BizFlow{% endblock %}
-{% block body %}<p class="eyebrow">Каталог работ и товаров</p><h1>Товары и услуги</h1><p class="muted">Денежные поля хранятся целым числом копеек; SKU уникален.</p><section class="card"><div class="table-scroll"><table><thead><tr><th>Название</th><th>Артикул</th><th>Себестоимость, ₽</th><th>Цена, ₽</th><th>Состояние</th>{% if is_granted('ROLE_MANAGER') %}<th>Действия</th>{% endif %}</tr></thead><tbody>{% for product in products %}<tr><td>{{ product.name }}</td><td>{{ product.sku|upper }}</td><td>{{ (product.costCents/100)|number_format(2,',',' ') }}</td><td>{{ (product.priceCents/100)|number_format(2,',',' ') }}</td><td>{{ product.active?'Активен':'Отключён' }}</td>{% if is_granted('ROLE_MANAGER') %}<td><a href="{{ path('app_product_edit', {id: product.id}) }}">Редактировать</a></td>{% endif %}</tr>{% else %}<tr><td colspan="6">Каталог пуст. Запустите app:demo:seed.</td></tr>{% endfor %}</tbody></table></div></section>{% endblock %}
+
+{% block body %}
+    <p class="eyebrow">Каталог работ и товаров</p>
+    <h1>Товары и услуги</h1>
+    <p class="muted">Денежные поля хранятся целым числом копеек; SKU уникален.</p>
+
+    <section class="card">
+        <div class="table-scroll">
+            <table>
+                <thead>
+                <tr>
+                    <th>Название</th>
+                    <th>Артикул</th>
+                    <th>Себестоимость, ₽</th>
+                    <th>Цена, ₽</th>
+                    <th>Состояние</th>
+                    <th>Изображения</th>
+                    {% if is_granted('ROLE_MANAGER') %}<th>Действия</th>{% endif %}
+                </tr>
+                </thead>
+                <tbody>
+                {% for product in products %}
+                    <tr>
+                        <td>{{ product.name }}</td>
+                        <td>{{ product.sku|upper }}</td>
+                        <td>{{ (product.costCents / 100)|number_format(2, ',', ' ') }}</td>
+                        <td>{{ (product.priceCents / 100)|number_format(2, ',', ' ') }}</td>
+                        <td>{{ product.active ? 'Активен' : 'Отключён' }}</td>
+                        <td>
+                            {% for media in media_by_product[product.id] ?? [] %}
+                                <a href="{{ path('app_media_show', {id: media.id}) }}" title="{{ media.originalName }}">
+                                    <img src="{{ path('app_media_thumbnail', {id: media.id}) }}" alt="{{ media.originalName }}" width="64" height="64" loading="lazy" style="object-fit: contain; margin: .2rem;">
+                                </a>
+                            {% else %}
+                                <span class="muted">Нет изображений</span>
+                            {% endfor %}
+                            {% if is_granted('ROLE_MANAGER') %}
+                                <div class="media-upload-form">
+                                    {{ form_start(media_forms[product.id]) }}
+                                        {{ form_row(media_forms[product.id].file) }}
+                                        <button type="submit">Загрузить</button>
+                                    {{ form_end(media_forms[product.id]) }}
+                                </div>
+                            {% endif %}
+                        </td>
+                        {% if is_granted('ROLE_MANAGER') %}
+                            <td><a href="{{ path('app_product_edit', {id: product.id}) }}">Редактировать</a></td>
+                        {% endif %}
+                    </tr>
+                {% else %}
+                    <tr><td colspan="{{ is_granted('ROLE_MANAGER') ? 7 : 6 }}">Каталог пуст. Запустите app:demo:seed.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+{% endblock %}
