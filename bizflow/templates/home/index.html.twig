@@ -8,7 +8,7 @@
         <h1>Корпоративная система заявок техподдержки</h1>
         <p>BizFlow — учебное приложение для учёта сотрудников-заявителей и заявок на техническую поддержку компании.</p>
         <p>В интерфейсе используются HTML, CSS, Twig, Symfony Forms и серверная валидация данных.</p>
-        <a class="button" href="{{ path('app_dashboard') }}">Открыть панель управления</a>
+        {% if is_granted('ROLE_MANAGER') %}<a class="button" href="{{ path('app_dashboard') }}">Открыть панель управления</a>{% elseif app.user %}<a class="button" href="{{ path('app_profile') }}">Открыть профиль</a>{% else %}<a class="button" href="{{ path('app_login') }}">Войти в систему</a>{% endif %}
     </section>
     <div class="cards">
         <section class="card"><h2>Клиенты</h2><p>Поиск, сортировка, добавление и редактирование сотрудников.</p><a href="{{ path('app_customer_index') }}">Перейти к клиентам</a></section>

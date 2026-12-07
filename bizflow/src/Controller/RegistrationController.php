@@ -19,7 +19,7 @@ final class RegistrationController extends AbstractController
     public function register(Request $request, UserPasswordHasherInterface $passwordHasher, EntityManagerInterface $entityManager): Response
     {
         if ($this->getUser() !== null) {
-            return $this->redirectToRoute('app_dashboard');
+            return $this->redirectToRoute($this->isGranted('ROLE_MANAGER') ? 'app_dashboard' : 'app_profile');
         }
         $user = new User();
         $form = $this->createForm(UserRegistrationType::class, $user);

@@ -50,10 +50,11 @@ final class ProductRepository extends ServiceEntityRepository
     }
 
     /** @return list<array{id:string,name:string,sku:string,quantitySold:string}> */
-    public function findTopSellingProducts(int $limit = 5, ?\DateTimeImmutable $from = null): array
+    public function findTopSellingProducts(int $limit = 5, ?\DateTimeImmutable $from = null, ?\DateTimeImmutable $to = null): array
     {
         $join = 'salesOrder.status <> :cancelled';
         if ($from !== null) { $join .= ' AND salesOrder.createdAt >= :from'; }
+        if ($to !== null) { $join .= ' AND salesOrder.createdAt <= :to'; }
         $query = $this->createQueryBuilder('product')
             ->select('product.id AS id, product.name AS name, product.sku AS sku, COALESCE(SUM(CASE WHEN salesOrder.id IS NOT NULL THEN item.quantity ELSE 0 END), 0) AS quantitySold')
             ->leftJoin('product.orderItems', 'item')
@@ -62,6 +63,7 @@ final class ProductRepository extends ServiceEntityRepository
             ->groupBy('product.id, product.name, product.sku')
             ->orderBy('quantitySold', 'DESC')->addOrderBy('product.name', 'ASC');
         if ($from !== null) { $query->setParameter('from', $from); }
+        if ($to !== null) { $query->setParameter('to', $to); }
         return $query->setMaxResults(max(1, min(20, $limit)))->getQuery()->getScalarResult();
     }
 }

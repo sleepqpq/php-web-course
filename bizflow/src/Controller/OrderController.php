@@ -9,6 +9,8 @@ use App\Entity\SalesOrder;
 use App\Entity\User;
 use App\Enum\OrderStatus;
 use App\Form\OrderCreateType;
+use App\Form\OrderItemAddType;
+use App\Model\AddOrderItemInput;
 use App\Model\CreateOrderInput;
 use App\Repository\SalesOrderRepository;
 use App\Security\SalesOrderVoter;
@@ -31,6 +33,7 @@ final class OrderController extends AbstractController
 
     public function __construct(
         private readonly OrderService $orderService,
+        private readonly \App\Service\ProfitabilityService $profitabilityService,
     ) {
     }
 
@@ -85,10 +88,22 @@ final class OrderController extends AbstractController
         }
         $this->denyAccessUnlessGranted(SalesOrderVoter::VIEW, $order);
 
+        $addItemView = null;
+        if ($order->getStatus() === OrderStatus::NEW->value && $this->isGranted(SalesOrderVoter::EDIT, $order)) {
+            $addItemView = $this->createForm(OrderItemAddType::class, new AddOrderItemInput(), [
+                'action' => $this->generateUrl('app_order_add_item', ['id' => $id]),
+                'method' => 'POST',
+            ])->createView();
+        }
+        $pricing = $this->orderService->calculatePricing($order);
+        $profitability = $this->profitabilityService->calculateOrder($pricing, $order->getItems());
+
         return $this->render('order/show.html.twig', [
             'order' => $order,
             'statuses' => self::STATUSES,
-            'pricing' => $this->orderService->calculatePricing($order),
+            'pricing' => $pricing,
+            'profitability' => $profitability,
+            'add_item_form' => $addItemView,
         ]);
     }
 
@@ -123,6 +138,33 @@ final class OrderController extends AbstractController
         }
 
         return $this->render('order/edit.html.twig', ['order' => $order, 'form' => $form->createView()], new Response(status: $form->isSubmitted() ? 422 : 200));
+    }
+
+    #[Route('/orders/{id}/items', name: 'app_order_add_item', requirements: ['id' => '[1-9][0-9]*'], methods: ['POST'])]
+    public function addItem(int $id, Request $request, SalesOrderRepository $repository): Response
+    {
+        $order = $repository->findWithItems($id);
+        if (!$order instanceof SalesOrder) {
+            throw $this->createNotFoundException('Заявка не найдена.');
+        }
+        $this->denyAccessUnlessGranted(SalesOrderVoter::EDIT, $order);
+        if ($order->getStatus() !== OrderStatus::NEW->value) {
+            throw $this->createAccessDeniedException('Нельзя изменять состав подтверждённой заявки.');
+        }
+        $input = new AddOrderItemInput();
+        $form = $this->createForm(OrderItemAddType::class, $input);
+        $form->handleRequest($request);
+        if ($form->isSubmitted() && $form->isValid() && $input->product !== null) {
+            try {
+                $this->orderService->addItem($order, $input->product, $input->quantity);
+                $this->addFlash('success', 'Позиция добавлена. Цена и себестоимость сохранены на момент добавления.');
+                return $this->redirectToRoute('app_order_show', ['id' => $id]);
+            } catch (\DomainException | \InvalidArgumentException $exception) {
+                $this->addFlash('error', $exception->getMessage());
+            }
+        }
+        $this->addFlash('error', 'Не удалось добавить позицию. Проверьте поля формы.');
+        return $this->redirectToRoute('app_order_show', ['id' => $id]);
     }
 
     #[Route('/orders/{id}/status', name: 'app_order_change_status', requirements: ['id' => '[1-9][0-9]*'], methods: ['POST'])]

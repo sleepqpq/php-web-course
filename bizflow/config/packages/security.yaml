@@ -22,8 +22,8 @@ security:
             security: false
         main:
             lazy: true
-            entry_point: App\Security\ApiAwareEntryPoint
             provider: app_user_provider
+            entry_point: App\Security\ApiAwareEntryPoint
             user_checker: App\Security\UserStatusChecker
             form_login:
                 login_path: app_login
@@ -32,7 +32,7 @@ security:
                 password_parameter: password
                 enable_csrf: true
                 csrf_token_id: authenticate
-                default_target_path: app_dashboard
+                default_target_path: app_profile
             logout:
                 path: app_logout
                 target: app_home
@@ -52,7 +52,8 @@ security:
         - { path: '^/orders(?:/|$)', roles: ROLE_SALES }
         - { path: '^/customers/(?:new|[1-9][0-9]*/edit)$', roles: ROLE_MANAGER }
         - { path: '^/customers(?:/|$)', roles: ROLE_SALES }
-        - { path: '^/dashboard(?:/|$)', roles: ROLE_USER }
+        - { path: '^/management(?:/|$)', roles: ROLE_MANAGER }
+        - { path: '^/dashboard(?:/|$)', roles: ROLE_MANAGER }
         - { path: '^/profile(?:/|$)', roles: ROLE_USER }
 
 when@test:

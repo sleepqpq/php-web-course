@@ -35,7 +35,7 @@ final class OrderService
             createdBy: $createdBy,
         );
 
-        $item = new OrderItem($product, $quantity, $product->getPriceCents());
+        $item = new OrderItem($product, $quantity, $product->getPriceCents(), $product->getCostCents());
         $order->addItem($item);
 
         $this->entityManager->persist($item);
@@ -59,11 +59,31 @@ final class OrderService
         }
 
         $order->setCustomer($customer);
-        $newItem = new OrderItem($product, $quantity, $product->getPriceCents());
+        $newItem = new OrderItem($product, $quantity, $product->getPriceCents(), $product->getCostCents());
         $order->addItem($newItem);
 
         $this->entityManager->persist($newItem);
         $this->entityManager->flush();
+    }
+
+    public function addItem(SalesOrder $order, Product $product, int $quantity): OrderItem
+    {
+        if ($order->getStatus() !== OrderStatus::NEW->value) {
+            throw new \DomainException('Добавлять позиции можно только в новую заявку.');
+        }
+        if (!$product->isActive()) {
+            throw new \DomainException('Нельзя добавить отключённый товар.');
+        }
+        if ($quantity < 1 || $quantity > 1000) {
+            throw new \InvalidArgumentException('Количество должно быть от 1 до 1000.');
+        }
+
+        $item = new OrderItem($product, $quantity, $product->getPriceCents(), $product->getCostCents());
+        $order->addItem($item);
+        $this->entityManager->persist($item);
+        $this->entityManager->flush();
+
+        return $item;
     }
 
     public function changeStatus(SalesOrder $order, OrderStatus $targetStatus): void

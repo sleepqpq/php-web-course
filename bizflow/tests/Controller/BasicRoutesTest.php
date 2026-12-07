@@ -17,7 +17,7 @@ final class BasicRoutesTest extends AuthenticatedWebTestCase
 
     public function testDashboardIsSuccessfulForAuthenticatedUser(): void
     {
-        $client = $this->createAuthenticatedClient('ROLE_USER');
+        $client = $this->createAuthenticatedClient('ROLE_MANAGER');
         $client->request('GET', '/dashboard');
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('h1', 'Панель управления');

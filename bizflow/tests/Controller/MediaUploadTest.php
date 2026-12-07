@@ -240,7 +240,7 @@ final class MediaUploadTest extends AuthenticatedWebTestCase
     }
     private function csrfToken(string $tokenId): string
     {
-        $this->client->request('GET', '/dashboard');
+        $this->client->request('GET', '/profile');
         self::assertResponseIsSuccessful();
         $request = $this->client->getRequest();
         $stack = static::getContainer()->get('request_stack');

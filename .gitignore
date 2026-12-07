@@ -18,3 +18,9 @@
 /bizflow/var/
 /bizflow/.phpunit.cache/
 /bizflow/.phpunit.result.cache
+
+# Production runtime artifacts must never be committed.
+/bizflow/var/backups/
+/bizflow/var/deploy/
+/bizflow/var/log/
+bizflow-backup-before-lab11-12/

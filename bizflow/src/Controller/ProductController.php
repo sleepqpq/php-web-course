@@ -45,6 +45,37 @@ final class ProductController extends AbstractController
         ]);
     }
 
+    #[Route('/products/new', name: 'app_product_new', methods: ['GET', 'POST'])]
+    public function new(Request $request, EntityManagerInterface $entityManager): Response
+    {
+        $product = new Product();
+        $form = $this->createForm(ProductType::class, $product);
+        $form->handleRequest($request);
+        if ($form->isSubmitted() && $form->isValid()) {
+            $entityManager->persist($product);
+            $entityManager->flush();
+            $this->addFlash('success', sprintf('Товар «%s» создан.', $product->getName()));
+            return $this->redirectToRoute('app_product_index');
+        }
+        return $this->render('product/new.html.twig', ['form' => $form->createView()], new Response(status: $form->isSubmitted() ? 422 : 200));
+    }
+
+    #[Route('/products/{id}/toggle', name: 'app_product_toggle', requirements: ['id' => '[1-9][0-9]*'], methods: ['POST'])]
+    public function toggle(int $id, Request $request, ProductRepository $productRepository, EntityManagerInterface $entityManager): Response
+    {
+        $product = $productRepository->find($id);
+        if (!$product instanceof Product) {
+            throw $this->createNotFoundException('Товар не найден.');
+        }
+        if (!$this->isCsrfTokenValid('product_toggle_' . $id, (string) $request->request->get('_token'))) {
+            throw $this->createAccessDeniedException('Неверный CSRF-токен.');
+        }
+        $product->setActive(!$product->isActive());
+        $entityManager->flush();
+        $this->addFlash('success', $product->isActive() ? 'Товар активирован.' : 'Товар отключён.');
+        return $this->redirectToRoute('app_product_index');
+    }
+
     #[Route('/products/{id}/edit', name: 'app_product_edit', requirements: ['id' => '[1-9][0-9]*'], methods: ['GET', 'POST'])]
     public function edit(int $id, Request $request, ProductRepository $productRepository, EntityManagerInterface $entityManager): Response
     {

@@ -17,7 +17,7 @@
 
 - PHP 8.2+ (проект проверяется на PHP 8.5).
 - Composer 2.
-- PHP extensions: `pdo`, `pdo_mysql`, `mysqli`.
+- PHP extensions: `pdo`, `pdo_mysql`, `mysqli`, `fileinfo`, `gd` (for image processing in BizFlow); GD must support WebP for WebP thumbnails.
 - Docker Desktop с поддержкой `docker compose` для запуска MySQL 8.4.
 - VS Code или другой редактор.
 
@@ -332,7 +332,6 @@ bash scripts/verify-lab04.sh
 
 Пошаговая интеграция, MySQL grants для отдельной тестовой базы и безопасный порядок применения миграций описаны в `docs/ai/lab-05-07-integration.md`. Не выполняйте `docker compose down -v` и не удаляйте старые таблицы.
 
-
 ## Продолжение Symfony-приложения: ЛР-07–ЛР-10
 
 - **ЛР-07:** Dependency Injection, сервисы расчёта скидок, политики скидок и переходы статусов заявки. Фактический результат и тесты описаны в `docs/ai/lab-07.md`.
@@ -349,3 +348,37 @@ bash scripts/verify-lab04.sh
 Сдаётся один Git-репозиторий `php-web-course/`, а не набор независимых проектов. Целевая структура включает `plain-php/`, `bizflow/`, `framework-comparison/`, `deploy/`, `docs/ai/lab-01.md` … `lab-12.md`, `docs/ai/final-review.md`, `docs/security/`, `docs/deployment/`, `docs/framework-choice.md` и корневой `README.md`. Для каждой лабораторной тег `lab-01` … `lab-12` создаётся только после фактической проверки и фиксации результата. Коммиты и теги для ЛР-08–ЛР-10 не создаются этим ZIP.
 
 Основные официальные источники: [PHP](https://www.php.net/docs.php), [Composer](https://getcomposer.org/doc/), [Symfony 7.4](https://symfony.com/doc/7.4/index.html), [Doctrine ORM](https://www.doctrine-project.org/projects/orm.html), [Twig](https://twig.symfony.com/doc/), [PHPUnit](https://docs.phpunit.de/), [FOSRestBundle](https://fosrestbundle.readthedocs.io/en/3.x/), [NelmioApiDocBundle](https://symfony.com/bundles/NelmioApiDocBundle/current/index.html), [Flysystem Bundle](https://github.com/thephpleague/flysystem-bundle).
+
+## Лабораторная работа № 11 — Production deployment
+
+Подготовлена конфигурация Nginx + PHP-FPM с `DocumentRoot` на `bizflow/public/`, запретом исполнения PHP кроме front controller, защитой внутренних каталогов, backup-скриптом, pre-deploy gate, production install, миграциями, очисткой/warmup cache и health check. Основные документы: `deploy/README.md`, `deploy/nginx/bizflow.conf`, `deploy/deploy.sh`, `deploy/pre-deploy-check.sh`, `docs/deployment/checklist.md`, `docs/deployment/rollback.md`.
+
+## Лабораторная работа № 12 — Финальный MVP и прибыльность
+
+Итоговый слой продолжает существующие entities, repositories, Security, API, OpenAPI и Flysystem. Добавлены историческая себестоимость позиции заказа, расчёт валовой прибыли/маржи, симулятор `/management/discount-simulator`, добавление нескольких позиций в заказ, создание и активация/деактивация товаров, показатели dashboard за 7/30/90 дней или произвольный период и database-aware `/health`. Роли менеджера ограничивают управленческую аналитику и симулятор. Сценарий защиты находится в `docs/final-demo.md`; gap analysis и ограничения — в `docs/ai/lab-12.md`.
+
+После интеграции патча и Composer setup из `bizflow/` запускайте `composer check`. Скрипт проверяет Composer validation/audit, YAML, Twig, Doctrine schema, PHPUnit и production container. Миграция `Version20261203120000` добавляет `unit_cost_cents` и backfill-ит историческую себестоимость. Перед её применением к рабочей БД сделайте backup. Её `down()` удаляет сохранённые snapshots; не выполняйте rollback миграции без согласованного восстановления.
+
+**Ограничение этого патча:** удалённое развёртывание не выполнялось. Nginx server name, release path, TLS-сертификаты, PHP-FPM socket, права, секреты, DB backup/restore и URL health check нужно адаптировать к конкретному хосту. `composer check`, тесты и миграции должны быть подтверждены в локальном окружении; ZIP не создаёт Git commit/tag.
+
+Официальные источники deployment: [Symfony 7.4 deployment](https://symfony.com/doc/7.4/deployment.html), [Symfony 7.4 web server configuration](https://symfony.com/doc/7.4/setup/web_server_configuration.html), [Composer autoloader optimization](https://getcomposer.org/doc/articles/autoloader-optimization.md), [Composer CLI](https://getcomposer.org/doc/03-cli.md).
+
+
+## Демонстрационные учётные записи BizFlow
+
+Команда `php bin/console app:demo:seed` создаёт следующие локальные учётные записи (если их ещё нет):
+
+| Email | Роль |
+|---|---|
+| `admin@bizflow.local` | `ROLE_ADMIN` |
+| `manager@bizflow.local` | `ROLE_MANAGER` |
+| `sales@bizflow.local` | `ROLE_SALES` |
+| `user@bizflow.local` | `ROLE_USER` |
+
+Общий локальный пароль задаётся через `BIZFLOW_DEMO_PASSWORD` в `bizflow/.env.local` (не менее 10 символов). Сам пароль не хранится в репозитории и не включается в README. Seed-команда отключена в `prod`.
+
+## Проверки итогового проекта
+
+После установки Composer-зависимостей, применения миграций к dev- и тестовой БД и настройки `DATABASE_URL_TEST` выполните `composer check` из `bizflow/`. Команда включает `composer validate`, `composer audit`, Symfony YAML/Twig lint, Doctrine schema validation, PHPUnit и lint production container. Отдельно пройдите `docs/final-demo.md` и production checklist `docs/deployment/checklist.md`. Команда не заменяет ручную проверку браузера, Nginx/PHP-FPM, резервного копирования и восстановления.
+
+Известные ограничения финального MVP перечислены в `docs/ai/lab-12.md`: историческая себестоимость старых позиций инициализируется текущей себестоимостью каталога; управляемый вручную override скидки на уровне каждого заказа не добавлен; UI редактирования/удаления отдельных позиций многострочного заказа требует дальнейшего развития.

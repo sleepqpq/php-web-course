@@ -4,6 +4,6 @@
         <li><a href="{{ path('app_customer_index') }}">Клиенты</a></li>
         <li><a href="{{ path('app_order_index') }}">Заказы</a></li>
         {% if is_granted('ROLE_MANAGER') %}<li><a href="{{ path('app_product_index') }}">Товары</a></li>{% endif %}
-        <li><a href="{{ path('app_dashboard') }}">Панель управления</a></li>
+        {% if is_granted('ROLE_MANAGER') %}<li><a href="{{ path('app_dashboard') }}">Панель управления</a></li><li><a href="{{ path('app_discount_simulator') }}">Симулятор скидки</a></li>{% endif %}
     </ul>
 </nav>

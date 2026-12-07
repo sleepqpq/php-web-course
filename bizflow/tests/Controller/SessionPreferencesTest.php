@@ -7,7 +7,7 @@ final class SessionPreferencesTest extends AuthenticatedWebTestCase
 {
     public function testDashboardPeriodIsRememberedInSession(): void
     {
-        $client = $this->createAuthenticatedClient('ROLE_USER');
+        $client = $this->createAuthenticatedClient('ROLE_MANAGER');
         $client->request('GET', '/dashboard?period=30d');
         self::assertResponseIsSuccessful();
         $client->request('GET', '/dashboard');
@@ -16,7 +16,7 @@ final class SessionPreferencesTest extends AuthenticatedWebTestCase
     }
     public function testOrderFilterIsRememberedInSession(): void
     {
-        $client = $this->createAuthenticatedClient('ROLE_SALES');
+        $client = $this->createAuthenticatedClient('ROLE_MANAGER');
         $client->request('GET', '/orders?status=completed');
         self::assertResponseIsSuccessful();
         $client->request('GET', '/orders');

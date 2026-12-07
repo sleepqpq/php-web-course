@@ -154,7 +154,7 @@ final class LoadDemoDataCommand extends Command
                 for ($line = 0; $line < 2; ++$line) {
                     $product = $products[(($i * 3 + $line * 11) - 1) % count($products)];
                     $quantity = 1 + (($i + $line) % 5);
-                    $item = new OrderItem($product, $quantity, $product->getPriceCents());
+                    $item = new OrderItem($product, $quantity, $product->getPriceCents(), $product->getCostCents());
                     $order->addItem($item);
                     $this->entityManager->persist($item);
                     ++$created['items'];

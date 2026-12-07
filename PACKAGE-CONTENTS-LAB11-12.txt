@@ -1,0 +1,62 @@
+PHP Web Course — integration patch for laboratories 11–12
+
+Target: existing repository after Labs 08–10 are integrated.
+This is a delta ZIP, not a complete project copy.
+
+Files included:
+- .gitignore
+- INTEGRATION-LAB11-12.md
+- README.md
+- bizflow/README.md
+- bizflow/composer.json
+- bizflow/config/packages/monolog.yaml
+- bizflow/config/packages/security.yaml
+- bizflow/migrations/Version20261203120000.php
+- bizflow/src/Command/LoadDemoDataCommand.php
+- bizflow/src/Controller/DashboardController.php
+- bizflow/src/Controller/DiscountSimulatorController.php
+- bizflow/src/Controller/HealthController.php
+- bizflow/src/Controller/OrderController.php
+- bizflow/src/Controller/ProductController.php
+- bizflow/src/Controller/RegistrationController.php
+- bizflow/src/Controller/SecurityController.php
+- bizflow/src/Entity/OrderItem.php
+- bizflow/src/Form/DiscountSimulatorType.php
+- bizflow/src/Form/OrderItemAddType.php
+- bizflow/src/Model/AddOrderItemInput.php
+- bizflow/src/Model/DiscountSimulatorInput.php
+- bizflow/src/Repository/CustomerRepository.php
+- bizflow/src/Repository/ProductRepository.php
+- bizflow/src/Repository/SalesOrderRepository.php
+- bizflow/src/Service/DashboardService.php
+- bizflow/src/Service/OrderService.php
+- bizflow/src/Service/ProfitabilityService.php
+- bizflow/templates/dashboard/index.html.twig
+- bizflow/templates/home/index.html.twig
+- bizflow/templates/management/discount_simulator.html.twig
+- bizflow/templates/order/show.html.twig
+- bizflow/templates/partials/_navigation.html.twig
+- bizflow/templates/product/index.html.twig
+- bizflow/templates/product/new.html.twig
+- bizflow/tests/Controller/BasicRoutesTest.php
+- bizflow/tests/Controller/FinalMvpFeaturesTest.php
+- bizflow/tests/Controller/SecurityAccessTest.php
+- bizflow/tests/Integration/FinalMvpRepositoryTest.php
+- bizflow/tests/Unit/ProfitabilityServiceTest.php
+- deploy/README.md
+- deploy/backup-database.sh
+- deploy/deploy.sh
+- deploy/nginx/bizflow.conf
+- deploy/pre-deploy-check.sh
+- docs/ai/final-review.md
+- docs/ai/lab-11.md
+- docs/ai/lab-12.md
+- docs/deployment/checklist.md
+- docs/deployment/rollback.md
+- docs/final-demo.md
+- scripts/check-project.sh
+- PACKAGE-CONTENTS-LAB11-12.txt (this manifest)
+
+Excluded by design: .git, local .env files, vendor, composer.lock, runtime caches/logs, database dumps and credentials.
+
+No Git commits or tags are created by this patch.

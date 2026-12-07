@@ -1,4 +1,4 @@
-# BizFlow — Symfony 7.4 (лабораторные работы № 3–6)
+# BizFlow — Symfony 7.4 (лабораторные работы № 3–12)
 
 Это отдельное Symfony-приложение в составе учебного репозитория `php-web-course`. Оно продолжает предметную область предыдущих лабораторных: `customers` — сотрудники-заявители, `orders` — заявки в техподдержку, позиции заявки — работы или услуги.
 
@@ -156,7 +156,6 @@ Symfony Security использует Doctrine `User`, user provider по email,
 
 Doctrine DBAL настроен с двумя соединениями к одной MySQL-базе. `default` используется ORM/SchemaTool и имеет `schema_filter` на префиксы `app_` и `sales_`, поэтому legacy-таблицы `customers`, `orders`, `order_items` из `plain-php` не попадают в ORM schema diff. `migrations` не имеет фильтра и используется Doctrine Migrations со стандартной таблицей `doctrine_migration_versions`; таким образом metadata migrations остаётся видимой командам миграции. Миграции создают только Symfony-таблицы и не изменяют legacy-схему.
 
-
 ## Лабораторные 08–10: REST API, Media и AJAX
 
 ### REST API
@@ -235,3 +234,26 @@ php bin/phpunit
 ```
 
 Не выполнять `doctrine:schema:drop`, `DROP DATABASE` или `docker compose down -v` ради установки этих лабораторных. Полный список ручных проверок — `../docs/deployment/lab08-10-checklist.md`.
+
+## ЛР-11 — Production развертывание
+
+Production вариант — Nginx + PHP-FPM. Document root — только `bizflow/public/`; Nginx передаёт выполнение только `public/index.php`, остальные `.php` блокируются. В `deploy/` находятся nginx-конфигурация, deploy/pre-deploy/backup скрипты. Необходимо адаптировать host, TLS paths, socket и absolute release path. Секреты `APP_SECRET`, `DATABASE_URL`, `MYSQL_*` задаются внешним environment/secret store.
+
+`composer check` запускается из каталога `bizflow/` и выполняет Composer validation/audit, Symfony YAML/Twig lint, Doctrine schema validation, PHPUnit и lint production container. `deploy/deploy.sh` требует чистый Git working tree, выполняет fast-forward update, gate, backup, `composer install --no-dev --optimize-autoloader`, миграции, cache clear/warmup, AssetMapper compile и `/health` smoke check. Для deploy gate необходим checkout с dev dependencies; в production CI следует выполнять gate на CI/staging и публиковать только проверенный release.
+
+## ЛР-12 — Финальные функции MVP
+
+`OrderItem` сохраняет `unitPriceCents` и `unitCostCents` как снимки на момент добавления. Миграция `Version20261203120000` добавляет колонку себестоимости и заполняет существующие строки текущей себестоимостью соответствующего товара. `ProfitabilityService` считает Revenue, Cost, Gross Profit и Gross Margin в копейках, обрабатывает нулевую выручку и оценивает минимальный рост объёма для компенсации скидки. `DiscountSimulatorController` предоставляет `/management/discount-simulator` только для ROLE_MANAGER.
+
+На странице заказа доступно добавление новых позиций пока статус `new`; после перехода статуса состав не меняется. Каталог позволяет создать товар и переключать active/inactive. Dashboard показывает выручку после действующих скидочных политик, себестоимость по историческим снимкам, gross profit/margin, заказы, средний заказ, клиентов, новых клиентов, топы и статусы. Для top-5 customers показана сумма позиций до скидок (это оговорено в интерфейсе); финансовые KPI считаются через PricingService.
+
+В `docs/ai/lab-12.md` зафиксированы gap analysis, границы автоматической проверки и известные ограничения. До сдачи необходимо запустить `composer check`, обе новые миграции (для `app_media` и `unit_cost_cents`) в dev/test базах и пройти финальную браузерную демонстрацию. Не запускать destructive schema commands.
+
+
+## Демонстрационные учётные записи
+
+`php bin/console app:demo:seed` создаёт локальные записи `admin@bizflow.local` (`ROLE_ADMIN`), `manager@bizflow.local` (`ROLE_MANAGER`), `sales@bizflow.local` (`ROLE_SALES`) и `user@bizflow.local` (`ROLE_USER`). Пароль задаётся локальной переменной `BIZFLOW_DEMO_PASSWORD` в `.env.local` и должен содержать не менее 10 символов. Не добавляйте пароль в Git или документацию. Seed отключён при `APP_ENV=prod`.
+
+## Проверка завершённости проекта
+
+После обновления Composer lock и применения миграций к dev- и test-БД выполните `composer check`. Скрипт проверяет Composer validation/audit, YAML, Twig, Doctrine schema, PHPUnit и production service container. `DATABASE_URL_TEST` должен указывать на отдельную тестовую базу; production DB нельзя использовать для PHPUnit. Подробный порядок, ручные проверки и host-specific deployment setup описаны в корневом `INTEGRATION-LAB11-12.md` и `docs/deployment/checklist.md`.

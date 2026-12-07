@@ -6,6 +6,7 @@
     <p class="eyebrow">Каталог работ и товаров</p>
     <h1>Товары и услуги</h1>
     <p class="muted">Денежные поля хранятся целым числом копеек; SKU уникален.</p>
+    {% if is_granted('ROLE_MANAGER') %}<p><a class="button" href="{{ path('app_product_new') }}">Создать товар</a></p>{% endif %}
 
     <section class="card">
         <div class="table-scroll">
@@ -47,7 +48,7 @@
                             {% endif %}
                         </td>
                         {% if is_granted('ROLE_MANAGER') %}
-                            <td><a href="{{ path('app_product_edit', {id: product.id}) }}">Редактировать</a></td>
+                            <td><a href="{{ path('app_product_edit', {id: product.id}) }}">Редактировать</a><form method="post" action="{{ path('app_product_toggle', {id: product.id}) }}"><input type="hidden" name="_token" value="{{ csrf_token('product_toggle_' ~ product.id) }}"><button type="submit">{{ product.active ? 'Отключить' : 'Активировать' }}</button></form></td>
                         {% endif %}
                     </tr>
                 {% else %}

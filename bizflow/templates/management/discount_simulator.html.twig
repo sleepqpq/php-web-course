@@ -1,0 +1,24 @@
+{% extends 'base.html.twig' %}
+{% block title %}Симулятор скидки — BizFlow{% endblock %}
+{% block body %}
+<section class="page-heading"><div><p class="eyebrow">Управленческое решение</p><h1>Симулятор скидки</h1><p class="muted">Сравните экономику продаж до скидки и после неё.</p></div></section>
+<section class="card">
+    {{ form_start(form, {attr: {class: 'form-grid'}}) }}
+        {{ form_row(form.plannedVolume) }}
+        {{ form_row(form.unitPrice) }}
+        {{ form_row(form.unitCost) }}
+        {{ form_row(form.discountPercent) }}
+        <div class="actions">{{ form_widget(form.submit) }}</div>
+        {{ form_errors(form) }}
+    {{ form_end(form) }}
+</section>
+{% if result %}
+<div class="two-columns">
+    <section class="card"><h2>Без скидки</h2><p>Выручка: <strong>{{ (result.baseline.revenue_cents / 100)|number_format(2, ',', ' ') }} ₽</strong></p><p>Себестоимость: {{ (result.baseline.cost_cents / 100)|number_format(2, ',', ' ') }} ₽</p><p>Валовая прибыль: <strong>{{ (result.baseline.gross_profit_cents / 100)|number_format(2, ',', ' ') }} ₽</strong></p><p>Валовая маржа: {{ result.baseline.gross_margin_percent|number_format(2, ',', ' ') }}%</p></section>
+    <section class="card"><h2>Со скидкой</h2><p>Выручка: <strong>{{ (result.discounted.revenue_cents / 100)|number_format(2, ',', ' ') }} ₽</strong></p><p>Сумма скидки: {{ (result.discounted.discount_cents / 100)|number_format(2, ',', ' ') }} ₽</p><p>Себестоимость: {{ (result.discounted.cost_cents / 100)|number_format(2, ',', ' ') }} ₽</p><p>Валовая прибыль: <strong>{{ (result.discounted.gross_profit_cents / 100)|number_format(2, ',', ' ') }} ₽</strong></p><p>Валовая маржа: {{ result.discounted.gross_margin_percent|number_format(2, ',', ' ') }}%</p></section>
+</div>
+<section class="card"><h2>Компенсация скидки объёмом</h2>
+{% if result.required_volume is null %}<p>При такой цене после скидки валовая прибыль с единицы не положительна. Увеличение объёма не компенсирует скидку.</p>
+{% else %}<p>Для сохранения исходной валовой прибыли потребуется продать не менее <strong>{{ result.required_volume }}</strong> единиц.</p><p>Дополнительно к плану: <strong>{{ result.additional_volume }}</strong> шт. (рост {{ result.required_growth_percent|number_format(2, ',', ' ') }}%).</p>{% endif %}</section>
+{% endif %}
+{% endblock %}

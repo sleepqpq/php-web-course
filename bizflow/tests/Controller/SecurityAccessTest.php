@@ -18,15 +18,16 @@ final class SecurityAccessTest extends AuthenticatedWebTestCase
         self::assertResponseRedirects('/login');
     }
 
-    public function testUserCanOpenOwnProfileAndDashboard(): void
+    public function testUserCanOpenOwnProfileButCannotOpenManagementDashboard(): void
     {
         $client = $this->createAuthenticatedClient('ROLE_USER');
         $client->request('GET', '/profile');
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('h1', 'Обычный пользователь');
         $client->request('GET', '/dashboard');
-        self::assertResponseIsSuccessful();
-        self::assertSelectorTextContains('h1', 'Панель управления');
+        self::assertResponseStatusCodeSame(403);
+        $client->request('GET', '/management/discount-simulator');
+        self::assertResponseStatusCodeSame(403);
     }
 
     public function testUserCannotOpenAdminPage(): void
@@ -95,10 +96,10 @@ final class SecurityAccessTest extends AuthenticatedWebTestCase
         $form['password'] = $plainPassword;
         $client->submit($form);
 
-        self::assertResponseRedirects('/dashboard');
+        self::assertResponseRedirects('/profile');
         $client->followRedirect();
         self::assertResponseIsSuccessful();
-        self::assertSelectorTextContains('h1', 'Панель управления');
+        self::assertSelectorExists('h1');
     }
 
     public function testAdminDeleteRequiresValidCsrfToken(): void

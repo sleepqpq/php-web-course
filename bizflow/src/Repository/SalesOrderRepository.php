@@ -14,9 +14,13 @@ final class SalesOrderRepository extends ServiceEntityRepository
 {
     public function __construct(ManagerRegistry $registry) { parent::__construct($registry, SalesOrder::class); }
     /** @return list<SalesOrder> */
-    public function findByPeriod(\DateTimeImmutable $from, ?\DateTimeImmutable $to = null): array
+    public function findByPeriod(?\DateTimeImmutable $from = null, ?\DateTimeImmutable $to = null): array
     {
-        $query = $this->createQueryBuilder('o')->leftJoin('o.customer', 'customer')->addSelect('customer')->andWhere('o.createdAt >= :from')->setParameter('from', $from);
+        $query = $this->createQueryBuilder('o')
+            ->leftJoin('o.customer', 'customer')->addSelect('customer')
+            ->leftJoin('o.items', 'item')->addSelect('item')
+            ->leftJoin('item.product', 'product')->addSelect('product');
+        if ($from !== null) { $query->andWhere('o.createdAt >= :from')->setParameter('from', $from); }
         if ($to !== null) { $query->andWhere('o.createdAt <= :to')->setParameter('to', $to); }
         return $query->orderBy('o.createdAt', 'DESC')->getQuery()->getResult();
     }
@@ -95,6 +99,16 @@ final class SalesOrderRepository extends ServiceEntityRepository
         $query = $this->createQueryBuilder('o')->select('o.id AS orderId, COALESCE(SUM(item.quantity * item.unitPriceCents),0) AS subtotalCents')->leftJoin('o.items', 'item')->andWhere('o.status <> :cancelled')->setParameter('cancelled', 'cancelled')->groupBy('o.id');
         if ($from !== null) { $query->andWhere('o.createdAt >= :from')->setParameter('from', $from); }
         return $query->getQuery()->getScalarResult();
+    }
+    /** @return array<string,int> */
+    public function countByStatusForPeriod(?\DateTimeImmutable $from = null, ?\DateTimeImmutable $to = null): array
+    {
+        $query = $this->createQueryBuilder('o')->select('o.status AS status, COUNT(o.id) AS total')->groupBy('o.status');
+        if ($from !== null) { $query->andWhere('o.createdAt >= :from')->setParameter('from', $from); }
+        if ($to !== null) { $query->andWhere('o.createdAt <= :to')->setParameter('to', $to); }
+        $counts = ['new' => 0, 'confirmed' => 0, 'paid' => 0, 'shipped' => 0, 'completed' => 0, 'cancelled' => 0];
+        foreach ($query->getQuery()->getScalarResult() as $row) { $counts[(string) $row['status']] = (int) $row['total']; }
+        return $counts;
     }
     public function countAll(): int { return (int) $this->createQueryBuilder('o')->select('COUNT(o.id)')->getQuery()->getSingleScalarResult(); }
 }

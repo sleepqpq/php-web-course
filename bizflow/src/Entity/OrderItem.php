@@ -29,19 +29,28 @@ class OrderItem
     #[ORM\Column(options: ['unsigned' => true])]
     private int $quantity;
 
-    /** Цена товара фиксируется на момент добавления позиции в заявку. */
+    /** Цена и себестоимость фиксируются на момент добавления позиции. */
     #[Assert\PositiveOrZero]
     #[ORM\Column(name: 'unit_price_cents', options: ['unsigned' => true])]
     private int $unitPriceCents;
 
-    public function __construct(Product $product, int $quantity, int $unitPriceCents)
+    /** Не включать в serializer groups: себестоимость является внутренним полем. */
+    #[Assert\PositiveOrZero]
+    #[ORM\Column(name: 'unit_cost_cents', options: ['unsigned' => true, 'default' => 0])]
+    private int $unitCostCents;
+
+    public function __construct(Product $product, int $quantity, int $unitPriceCents, int $unitCostCents = 0)
     {
-        if ($quantity < 1 || $unitPriceCents < 0) { throw new \InvalidArgumentException('Количество должно быть положительным, цена — неотрицательной.'); }
+        if ($quantity < 1 || $unitPriceCents < 0 || $unitCostCents < 0) {
+            throw new \InvalidArgumentException('Количество должно быть положительным, цена и себестоимость — неотрицательными.');
+        }
         $this->product = $product;
         $product->addOrderItem($this);
         $this->quantity = $quantity;
         $this->unitPriceCents = $unitPriceCents;
+        $this->unitCostCents = $unitCostCents;
     }
+
     #[Groups(['order:read'])]
     public function getId(): ?int { return $this->id; }
     public function getSalesOrder(): SalesOrder { return $this->salesOrder; }
@@ -51,9 +60,7 @@ class OrderItem
             $this->salesOrder->removeItem($this);
         }
         $this->salesOrder = $order;
-        if (!$order->getItems()->contains($this)) {
-            $order->addItem($this);
-        }
+        if (!$order->getItems()->contains($this)) { $order->addItem($this); }
         return $this;
     }
     #[Groups(['order:read'])]
@@ -71,6 +78,8 @@ class OrderItem
     public function getQuantity(): int { return $this->quantity; }
     #[Groups(['order:read'])]
     public function getUnitPriceCents(): int { return $this->unitPriceCents; }
+    public function getUnitCostCents(): int { return $this->unitCostCents; }
     #[Groups(['order:read'])]
     public function getLineTotalCents(): int { return $this->quantity * $this->unitPriceCents; }
+    public function getLineCostCents(): int { return $this->quantity * $this->unitCostCents; }
 }

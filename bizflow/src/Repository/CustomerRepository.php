@@ -57,10 +57,11 @@ final class CustomerRepository extends ServiceEntityRepository
     }
 
     /** DQL-отчёт по выручке клиентов. @return list<array{id:string,name:string,email:string,revenueCents:string}> */
-    public function findTopByRevenue(int $limit = 5, ?\DateTimeImmutable $from = null): array
+    public function findTopByRevenue(int $limit = 5, ?\DateTimeImmutable $from = null, ?\DateTimeImmutable $to = null): array
     {
         $join = 'salesOrder.status <> :cancelled';
         if ($from !== null) { $join .= ' AND salesOrder.createdAt >= :from'; }
+        if ($to !== null) { $join .= ' AND salesOrder.createdAt <= :to'; }
         $query = $this->getEntityManager()->createQuery(<<<DQL
             SELECT customer.id AS id, customer.name AS name, customer.email AS email,
                    COALESCE(SUM(item.quantity * item.unitPriceCents), 0) AS revenueCents
@@ -72,7 +73,16 @@ final class CustomerRepository extends ServiceEntityRepository
             DQL);
         $query->setParameter('cancelled', 'cancelled');
         if ($from !== null) { $query->setParameter('from', $from); }
+        if ($to !== null) { $query->setParameter('to', $to); }
         return $query->setMaxResults(max(1, min(20, $limit)))->getScalarResult();
+    }
+    public function countCreatedBetween(?\DateTimeImmutable $from, ?\DateTimeImmutable $to): int
+    {
+        if ($from === null && $to === null) { return $this->countAll(); }
+        $query = $this->createQueryBuilder('customer')->select('COUNT(customer.id)');
+        if ($from !== null) { $query->andWhere('customer.createdAt >= :from')->setParameter('from', $from); }
+        if ($to !== null) { $query->andWhere('customer.createdAt <= :to')->setParameter('to', $to); }
+        return (int) $query->getQuery()->getSingleScalarResult();
     }
     public function countActive(): int { return (int) $this->createQueryBuilder('c')->select('COUNT(c.id)')->andWhere('c.active = true')->getQuery()->getSingleScalarResult(); }
     public function countAll(): int { return (int) $this->createQueryBuilder('c')->select('COUNT(c.id)')->getQuery()->getSingleScalarResult(); }

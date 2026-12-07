@@ -1,0 +1,42 @@
+# Production checklist BizFlow (ЛР-11)
+
+- [ ] Release привязан к конкретному commit/tag.
+- [ ] Git working tree чистый.
+- [ ] `composer validate --no-check-publish` проходит.
+- [ ] `composer audit` проверен; advisories оценены и обработаны.
+- [ ] Production PHP соответствует `composer.json`.
+- [ ] Установлены все требуемые PHP extensions (`pdo_mysql`, `fileinfo`, `gd` и др.).
+- [ ] Установлены production зависимости без `require-dev`.
+- [ ] Использован `composer install --no-dev --optimize-autoloader`.
+- [ ] Production autoload оптимизирован.
+- [ ] `APP_ENV=prod` задан снаружи приложения.
+- [ ] `APP_DEBUG=0` задан и проверен.
+- [ ] `APP_SECRET` уникален, случаен и не хранится в Git.
+- [ ] `DATABASE_URL` доступен только runtime-процессу и не попал в логи.
+- [ ] В Git отсутствуют реальные `.env` и credential files.
+- [ ] `DocumentRoot` указывает ровно на `bizflow/public/`.
+- [ ] Прямой доступ к `.env`, composer manifests, `src/`, `config/`, `var/`, `vendor/` запрещён.
+- [ ] Nginx запрещает исполнение любых PHP-файлов кроме `public/index.php`.
+- [ ] Directory listing отключён.
+- [ ] HTTPS и сертификат проверены.
+- [ ] PHP-FPM socket/version соответствует серверу.
+- [ ] Файловые права минимальны; нет `chmod 777`.
+- [ ] Запись разрешена только в необходимых runtime directories.
+- [ ] Uploaded media хранится вне web root и не исполняется веб-сервером.
+- [ ] Логи уходят в защищённый поток/файл, формат и ротация настроены.
+- [ ] Production log level не ниже `info` для основного handler.
+- [ ] Stack traces не возвращаются клиентам.
+- [ ] Перед миграцией выполнен backup базы данных.
+- [ ] Backup сжат, защищён правами, и место хранения проверено.
+- [ ] Doctrine migrations применяются только после pre-deploy gate.
+- [ ] `cache:clear` выполнен в prod с `APP_DEBUG=0`.
+- [ ] `cache:warmup` выполнен в prod.
+- [ ] `/health` проверяет приложение и соединение с БД.
+- [ ] `/health` не раскрывает DSN, пароль, абсолютные пути или stack trace.
+- [ ] `composer check` завершился с кодом 0 до релиза.
+- [ ] Smoke tests для login, customer, order, API и media завершились успешно.
+- [ ] Rollback application release документирован и проверен на staging.
+- [ ] Стратегия rollback БД учитывает необратимые изменения и backup.
+- [ ] Мониторинг HTTP 5xx, логов, диска и доступности БД настроен.
+- [ ] Секреты передаются через environment/secret store, не через shell history.
+- [ ] Перед открытием трафика выполнен health check после deployment.
