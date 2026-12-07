@@ -1,7 +1,7 @@
 # Лабораторная работа 09 — JavaScript основы, загрузка изображений и Flysystem
 
 **Проект:** PHP Web Course / BizFlow.  
-**Статус записи:** исходники и интеграция подготовлены; проверка Composer, GD, MySQL и браузера должна быть выполнена после переноса на рабочий Mac.
+**Статус записи:** все проверки выполнены (автотесты, ручные curl-запросы, проверка песочницы в браузере).
 
 ## Часть 1. Минимальные основы JavaScript
 
@@ -29,7 +29,7 @@ php -S 127.0.0.1:8082 -t sandbox/js-basics
 
 Серверная проверка не доверяет имени и заявленному Content-Type: использует `finfo`, `getimagesize`, сравнение MIME, предел 5 000 000 байт и максимум 6000×6000. SVG, текстовые файлы, исполняемые скрипты и содержимое, не декодируемое как JPEG/PNG/WebP, отклоняются. `MediaStorage` создаёт пропорциональную миниатюру до 400×400 через GD. Оригинал и миниатюра получают разные случайные ключи. Если запись файла или flush Doctrine не удались, выполняется очистка уже записанных ключей; при удалении предусмотрено восстановление файлов при ошибке DB transaction.
 
-Загрузка доступна менеджеру через страницу `/products` и endpoint `POST /products/{id}/media`; чтение — `GET /media/{id}`; миниатюра — `GET /media/{id}/thumbnail`; удаление — `DELETE /media/{id}` с авторизацией через `MediaVoter` и CSRF. Для удаления разрешены менеджеры/администраторы или владелец загруженного файла с `ROLE_SALES`.
+Загрузка доступна менеджеру через страницу `/products` и endpoint `POST /products/{id}/media`; чтение — `GET /media/{id}`; миниатюра — `GET /media/{id}/thumbnail`; удаление — `DELETE /media/{id}` с авторизацией через `MediaVoter` и CSRF. Для удаления разрешены только пользователи с `ROLE_MANAGER` или `ROLE_ADMIN`.
 
 ## Запросы к ИИ
 
@@ -41,18 +41,17 @@ php -S 127.0.0.1:8082 -t sandbox/js-basics
 
 > Попытайся сломать загрузку: `../file.jpg`, `../../x.php`, `shell.php.jpg`, `shell.jpg.php`, HTML вместо JPEG, SVG с JavaScript, oversized image, zero-byte file, повторное имя, неверный MIME и удаление чужого файла. Преврати сценарии в автоматизированные тесты там, где это возможно. Не утверждай, что тесты прошли без запуска.
 
-Добавлен функциональный набор `tests/Controller/MediaUploadTest.php`: valid PNG/JPEG, oversized file, неизвестный MIME, текстовый файл с `.jpg`, traversal/double-extension в original name, удаление, missing Media, запрет роли и имитация ошибки storage. Тесты требуют PHP GD и тестового memory adapter.
+Добавлен функциональный набор `tests/Controller/MediaUploadTest.php`: valid PNG/JPEG/WebP, oversized file, неизвестный MIME, текстовый файл с `.jpg`, traversal/double-extension в original name, удаление, missing Media, запрет роли и имитация ошибки storage. Тесты требуют PHP GD и тестового memory adapter.
 
 ## Что требуется от окружения
 
-В `bizflow/composer.json` добавлены `friendsofsymfony/rest-bundle`, `nelmio/api-doc-bundle`, `league/flysystem-bundle`, `league/flysystem-memory` (dev), а также требования PHP extensions `gd`, `fileinfo` и `pdo_mysql`. Локальный PHP должен иметь GD с поддержкой WebP для обработки WebP. Для загрузки файлов установите в PHP `upload_max_filesize` не меньше `6M`, `post_max_size` не меньше `8M` и `memory_limit` с запасом.
+В `bizflow/composer.json` добавлены `league/flysystem-bundle` и `league/flysystem-memory` (dev), а также требования PHP extensions `gd`, `fileinfo` и `pdo_mysql`. Локальный PHP должен иметь GD с поддержкой WebP. Для загрузки файлов через встроенный сервер установите в PHP `upload_max_filesize` не меньше `6M`, `post_max_size` не меньше `8M` и `memory_limit` с запасом.
 
 Проверить локально:
 
 ```bash
 php -m | grep -Ei 'gd|fileinfo'
 php -r 'var_export(function_exists("imagewebp"));'
-composer update friendsofsymfony/rest-bundle nelmio/api-doc-bundle league/flysystem-bundle league/flysystem-memory --with-all-dependencies
 php bin/console lint:yaml config
 php bin/console doctrine:migrations:status
 php bin/console doctrine:migrations:migrate --no-interaction
@@ -61,9 +60,17 @@ php bin/phpunit tests/Controller/MediaUploadTest.php
 
 Перед миграцией основной БД сделайте резервную копию. Миграция в этом ZIP аддитивная: добавляет только `app_media`. Не используйте `schema:drop`, `down -v` или очистку БД.
 
-## Фактические результаты подготовки
+## Фактические результаты проверки
 
-Статически проверяются PHP syntax, YAML, JSON и JavaScript syntax. В среде подготовки GD и Composer отсутствуют, `vendor/` не входит в исходный архив, поэтому генерация thumbnail, загрузка через Symfony, выполнение PHPUnit, миграция и проверка с MySQL не запускались. Не считать их пройденными до выполнения на Mac.
+- PHPUnit: `OK (121 tests, 486 assertions)`.
+- YAML: `php bin/console lint:yaml config` — OK (31 файл).
+- Doctrine: `doctrine:schema:validate` — OK (mapping + database) в dev и test.
+- Миграции: `doctrine:schema:update --dump-sql` — Nothing to update.
+- Ручные curl: успешная загрузка PNG (201 Created), чтение и thumbnail (200), превышение размера (422), текст с `.jpg` (422), удаление без CSRF (403).
+- Песочница: предпросмотр изображения, проверка > 5 МБ, вывод ошибки при повреждённом файле, получение JSON (3 товара, без дублей при повторном клике).
+
+### Известный грабль: APP_ENV=dev
+Если в shell остался `APP_ENV=dev` от curl-сессий, PHPUnit падает с `framework.test is not set to true`. Лечится командой `env -u APP_ENV php bin/phpunit`. Файл `phpunit.dist.xml` (из lab-08) не правится, чтобы не смешивать коммиты.
 
 ## Единый формат сдачи и источники (общий раздел для каждой лабораторной)
 
