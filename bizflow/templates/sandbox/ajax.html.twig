@@ -1,0 +1,59 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}BizFlow — AJAX{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script src="/js/frontend-basics.js" defer></script>
+{% endblock %}
+
+{% block body %}
+<div class="container" data-turbo="false">
+    <p class="eyebrow">Лабораторная работа X</p>
+    <h1>AJAX: работа с клиентами</h1>
+    <p class="muted">Страница обращается к существующему Symfony API. Данные не загружаются напрямую из MySQL.</p>
+
+    <section class="card">
+        <h2>Получение списка клиентов</h2>
+        <form id="search-form" class="form-grid" action="{{ path('api_customers_index') }}" method="get">
+            <div class="field">
+                <label for="search">Поиск по имени или email</label>
+                <input id="search" name="search" type="search" maxlength="150">
+            </div>
+            <div class="actions">
+                <button type="submit" disabled>Загрузить клиентов</button>
+            </div>
+        </form>
+        <p id="list-message" class="message" role="status" aria-live="polite"></p>
+        <ul id="customer-list"></ul>
+    </section>
+
+    <section class="card">
+        <h2>Создание клиента</h2>
+        <form
+            id="create-form"
+            class="form-grid"
+            action="{{ path('api_customers_create') }}"
+            method="post"
+            data-csrf-token="{{ csrf_token('ajax_customer_create') }}"
+        >
+            <div class="field">
+                <label for="customer-name">Имя</label>
+                <input id="customer-name" name="name" type="text" maxlength="255" required>
+            </div>
+            <div class="field">
+                <label for="customer-email">Email</label>
+                <input id="customer-email" name="email" type="email" maxlength="255" required>
+            </div>
+            <div class="actions">
+                <button type="submit" disabled>Создать клиента</button>
+            </div>
+        </form>
+        <p id="create-message" class="message" role="status" aria-live="polite"></p>
+    </section>
+
+    <noscript>
+        <p>Для выполнения AJAX-практикума включите JavaScript. Обычная страница клиентов доступна по адресу <a href="{{ path('app_customer_index') }}">/customers</a>.</p>
+    </noscript>
+</div>
+{% endblock %}

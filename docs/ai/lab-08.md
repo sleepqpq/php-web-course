@@ -110,3 +110,9 @@ php bin/phpunit
 Сдаётся один Git-репозиторий `php-web-course/`, продолжающий предыдущие лабораторные. Минимальная структура включает `plain-php/`, `bizflow/`, `framework-comparison/`, `deploy/`, `docs/ai/lab-01.md` … `lab-12.md`, `docs/ai/final-review.md`, `docs/security/`, `docs/deployment/`, `docs/framework-choice.md` и корневой `README.md`. Для каждой завершённой лабораторной создаётся соответствующий Git-тег `lab-01` … `lab-12`. Тег ставится только после проверки; незавершённые работы не помечаются готовыми.
 
 Технические решения сверяются с официальной документацией: [PHP](https://www.php.net/docs.php), [Composer](https://getcomposer.org/doc/), [Symfony 7.4](https://symfony.com/doc/7.4/index.html), [Doctrine ORM](https://www.doctrine-project.org/projects/orm.html), [Twig](https://twig.symfony.com/doc/), [PHPUnit](https://docs.phpunit.de/), [FOSRestBundle](https://fosrestbundle.readthedocs.io/en/3.x/), [NelmioApiDocBundle](https://symfony.com/bundles/NelmioApiDocBundle/current/index.html) и [Flysystem](https://flysystem.thephpleague.com/docs/).
+
+
+---
+
+### Перекрёстная ссылка по требованию ЛР-10
+В соответствии с п. 3.10 задания Лабораторной работы 10, запросы к ИИ и фактические результаты проверок AJAX-сценария задокументированы в файле `docs/ai/lab-10.md`.
